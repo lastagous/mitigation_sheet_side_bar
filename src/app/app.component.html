@@ -17,6 +17,10 @@
         <p-panel header="タイムラインファイルの DL">
           <app-download-spespe></app-download-spespe>
         </p-panel>
+        <p-divider></p-divider>
+        <p-panel header="配信オーバーレイ">
+          <app-stream-overlay></app-stream-overlay>
+        </p-panel>
         <p-divider *ngIf="existSettingSheet"></p-divider>
         <p-panel *ngIf="existSettingSheet" header="軽減表の自動生成">
           <app-generate-sheet></app-generate-sheet>

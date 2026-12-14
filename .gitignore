@@ -40,3 +40,6 @@ testem.log
 # System files
 .DS_Store
 Thumbs.db
+
+# 配信オーバーレイの START / RESTART の見本。他人の配信から切り出した仮のものは入れない（自分の画面のものに差し替えてから追加する）
+/src/overlay/templates/*.png

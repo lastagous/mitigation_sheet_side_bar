@@ -1,0 +1,19 @@
+<p class="stream-overlay-note">
+  このシートの攻撃と軽減のチェックから、配信用オーバーレイ（OBS）の設定ページを作ります。
+</p>
+<div class="stream-overlay-button-area">
+  <button
+    pButton
+    pRipple
+    type="button"
+    label="設定ページを作る"
+    icon="pi pi-video"
+    class="p-button-rounded stream-overlay-button"
+    (click)="clickExport()"
+  ></button>
+</div>
+<div *ngIf="url" class="stream-overlay-result">
+  <div>{{ summary }}</div>
+  <a [href]="url" target="_blank" rel="noopener">設定ページを開く</a>
+</div>
+<div *ngIf="error" class="stream-overlay-error">{{ error }}</div>

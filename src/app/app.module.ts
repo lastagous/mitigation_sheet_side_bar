@@ -24,6 +24,7 @@ import { HideAaComponent } from './component/hide-aa/hide-aa.component';
 import { PrintMitigationComponent } from './component/print-mitigation/print-mitigation.component';
 import { DownloadSpespeComponent } from './component/download-spespe/download-spespe.component';
 import { GenerateSheetComponent } from './component/generate-sheet/generate-sheet.component';
+import { StreamOverlayComponent } from './component/stream-overlay/stream-overlay.component';
 
 @NgModule({
   declarations: [
@@ -33,6 +34,7 @@ import { GenerateSheetComponent } from './component/generate-sheet/generate-shee
     PrintMitigationComponent,
     SelectJobComponent,
     GenerateSheetComponent,
+    StreamOverlayComponent,
   ],
   imports: [
     BlockUIModule,

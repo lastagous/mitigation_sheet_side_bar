@@ -1,7 +1,7 @@
 // ブラウザ側：見本画像の読み込みと、OBS から受け取った画面の判定
 import { WORK_HEIGHT, resizeRGBA, prepareTemplate, prepareFrame, detectBanners } from './detect.js';
 
-const REF_HEIGHT = 752;   // 見本（templates/*.png）を切り出した画面の高さ
+const REF_HEIGHT = 1080;  // 見本（templates/*.png）を切り出した画面の高さ（作者の 1920×1080 の画面）
 
 async function imageData(src) {
   const bmp = await createImageBitmap(await (await fetch(src)).blob());

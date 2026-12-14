@@ -9,7 +9,7 @@ const load = n => {
   const { w, h } = JSON.parse(fs.readFileSync(path.join(dir, n + '.json')));
   return { w, h, rgba: new Uint8ClampedArray(fs.readFileSync(path.join(dir, n + '.raw')).buffer) };
 };
-const REF_HEIGHT = 752; // 見本を切り出した配信画面の高さ
+const REF_HEIGHT = 1080; // 見本を切り出した画面の高さ
 const tp = n => { const t = load(n); return prepareTemplate(n, t.rgba, t.w, t.h, REF_HEIGHT); };
 const templates = { start: tp('start'), restart: tp('restart') };
 

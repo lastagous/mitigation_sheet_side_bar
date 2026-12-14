@@ -54,7 +54,12 @@ python tools/overlay/copy_icons.py <運用ツールの books/*.json …> --sc F:
 Skill タブの「Icon Path」の番号と、21 ジョブ（062100＋ClassJob の番号）、ロール（062581〜062583）を写す。
 新しい版の書き出しが壊れていることがある（2026.07.16 版）ので、古い版と絵が大きく違うときは古い版を使う。
 
+## 見本の画像
+
+`src/overlay/templates/` の START / RESTART は、作者の 1920×1080 の画面（極女神ソフィア討滅戦、2026-12-15）から文字の部分だけを切り出したもの。
+撮り直したときは、`js/capture.js` と `tools/overlay/detect.test.mjs` の `REF_HEIGHT` を撮った画面の高さに合わせる。
+他人の配信から切り出した画像は入れない（試験に使うだけにする）。
+
 ## 未確認
 
-- START / RESTART の見本（`templates/`）は他人の配信から切り出した仮のもの。自分の画面のものに差し替える
 - OBS の実機、https の Pages から ws://127.0.0.1 への接続、小窓をゲームの上に出したときの見え方

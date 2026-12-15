@@ -17,7 +17,9 @@ p-blockUI {
   z-index: 1000;
 }
 
-.p-panel .p-panel-header {
+.p-panel .p-panel-header,
+.p-panel.p-panel-toggleable .p-panel-header {
+  /* 折りたためるパネルはテーマで左右 20px になるので、ほかの見出しとそろえる */
   padding: 12px 8px;
 }
 

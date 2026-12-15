@@ -24,13 +24,26 @@ export class StreamOverlayComponent implements OnInit, OnDestroy {
   public url = '';
   public summary = '';
   public error = '';
+  /** 「設定ページを作る」を押してから、シートの返事が来るまで */
+  public waiting = false;
 
   constructor(private gasStore: GasStore, private zone: NgZone) {}
 
   private readonly onMessage = (response: MessageEvent) => {
     const option = response.data?.method === 'endProgress' ? response.data.option : undefined;
-    if (!Array.isArray(option?.overlayTimelines)) return;
+    if (!option || !this.waiting) return;
+    if (!Array.isArray(option.overlayTimelines)) {
+      // 失敗したか、シートのライブラリが配信オーバーレイに対応していない（古い版）
+      this.zone.run(() => {
+        this.waiting = false;
+        this.error = option.error?.message
+          ? `シートから書き出せませんでした：${option.error.message}`
+          : 'シートから書き出せませんでした。シートのライブラリが配信オーバーレイに対応した版か確かめてください';
+      });
+      return;
+    }
     this.zone.run(() => {
+      this.waiting = false;
       this.timelines = option.overlayTimelines;
       if (!this.timelines.length) {
         this.error = 'フェーズタブが見つかりませんでした';
@@ -52,6 +65,7 @@ export class StreamOverlayComponent implements OnInit, OnDestroy {
     this.timelines = [];
     this.url = '';
     this.error = '';
+    this.waiting = true;
     this.gasStore.executeGasMethod('exportOverlayTimeline', {});
   }
 

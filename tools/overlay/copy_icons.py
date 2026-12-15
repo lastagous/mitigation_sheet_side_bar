@@ -38,12 +38,13 @@ a = ap.parse_args()
 
 versions = sorted((d for d in os.listdir(a.sc) if re.fullmatch(r'\d{4}\.\d{2}\.\d{2}\.\d{4}\.\d{4}', d)), reverse=True)
 
-def candidates(icon_id):
-    """新しい版から順に、見つかったファイル（_hr1 を優先）を返す"""
+def candidates(icon_id, hr=True):
+    """新しい版から順に、見つかったファイル（hr なら _hr1 を優先、そうでなければ通常版を優先）を返す"""
     folder = f'{icon_id // 1000 * 1000:06d}'
     out = []
     for v in versions:
-        for name in (f'{icon_id:06d}_hr1.png', f'{icon_id:06d}.png'):
+        names = (f'{icon_id:06d}_hr1.png', f'{icon_id:06d}.png')
+        for name in (names if hr else names[::-1]):
             p = os.path.join(a.sc, v, 'ui', 'icon', folder, name)
             if os.path.isfile(p):
                 out.append(p)
@@ -54,10 +55,10 @@ def pixels(p):
     return np.asarray(Image.open(p).convert('RGB').resize((32, 32)), dtype=float)
 
 suspicious = []
-def find(icon_id):
+def find(icon_id, hr=True):
     """新しい版を使う。ただし SaintCoinach が読み損ねて崩れた画像を書き出している版がある
     （2026.07.16 のジョブアイコンなど）。古い版と絵が大きく違うときは、古い版のほうを使う"""
-    c = candidates(icon_id)
+    c = candidates(icon_id, hr)
     if not c:
         return None
     if len(c) > 1:
@@ -97,7 +98,7 @@ for name, rid in {'tank': 62581, 'healer': 62582, 'dps': 62583}.items():
         missing.append(f'job {name} {rid}')
 
 for i in APP_ICONS:
-    p = find(i)
+    p = find(i, hr=False)  # 画面は画像そのままの大きさで出すので、XIVAPI と同じ通常版（高解像度版は 2 倍の大きさ）
     if p:
         shutil.copy2(p, os.path.join(a.app_out, f'{i:06d}.png'))
     else:

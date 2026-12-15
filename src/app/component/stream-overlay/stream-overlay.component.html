@@ -9,9 +9,11 @@
     label="設定ページを作る"
     icon="pi pi-video"
     class="p-button-rounded stream-overlay-button"
+    [disabled]="waiting"
     (click)="clickExport()"
   ></button>
 </div>
+<div *ngIf="waiting" class="stream-overlay-result">シートから書き出しています…</div>
 <div *ngIf="timelines.length > 1" class="stream-overlay-result">
   <label>
     戦闘
@@ -22,6 +24,6 @@
 </div>
 <div *ngIf="url" class="stream-overlay-result">
   <div>{{ summary }}</div>
-  <a [href]="url" target="_blank" rel="noopener">設定ページを開く</a>
+  <a [href]="url" target="_blank" rel="noopener">設定ページを開く（新しいタブ）</a>
 </div>
 <div *ngIf="error" class="stream-overlay-error">{{ error }}</div>

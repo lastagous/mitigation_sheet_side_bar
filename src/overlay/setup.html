@@ -2,6 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex">
 <title>配信オーバーレイの設定</title>
 <link rel="stylesheet" href="css/designs.css">
 <style>
@@ -43,6 +44,7 @@
 <body>
 <h1>配信オーバーレイの設定</h1>
 <p class="note">上から順に進めてください。OBS の接続情報はこのブラウザに保存され、操作ページ（小窓）でも使われます。</p>
+<p class="note" id="howto" hidden>詳しい使い方は <a id="howtoLink" target="_blank" rel="noopener">note の記事</a> にまとめています。</p>
 
 <section id="s0">
   <h2>1. タイムライン</h2>
@@ -117,6 +119,10 @@ import { DESIGNS, GROUPS, render, fitNames, pushLabels } from './js/designs.js';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 let code = null, tl = null;
+
+// 使い方の note 記事（公開したら URL を入れる。空のあいだはリンクを出さない）
+const NOTE_URL = '';
+if (NOTE_URL) { $('howtoLink').href = NOTE_URL; $('howto').hidden = false; }
 
 // ---- 1. タイムライン ----
 async function loadTimeline(c) {

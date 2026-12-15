@@ -12,6 +12,14 @@
     (click)="clickExport()"
   ></button>
 </div>
+<div *ngIf="timelines.length > 1" class="stream-overlay-result">
+  <label>
+    戦闘
+    <select [ngModel]="selected" (ngModelChange)="select($event)">
+      <option *ngFor="let t of timelines; let i = index" [ngValue]="i">{{ t.title }}</option>
+    </select>
+  </label>
+</div>
 <div *ngIf="url" class="stream-overlay-result">
   <div>{{ summary }}</div>
   <a [href]="url" target="_blank" rel="noopener">設定ページを開く</a>

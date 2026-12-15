@@ -23,3 +23,8 @@
   font-size: 13px;
   color: #b00020;
 }
+
+.stream-overlay-result select {
+  max-width: 100%;
+  font-size: 13px;
+}

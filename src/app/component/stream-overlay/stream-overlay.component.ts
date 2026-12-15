@@ -1,10 +1,17 @@
 import { Component, NgZone, OnDestroy, OnInit } from '@angular/core';
 import { GasStore } from 'src/app/store/gas.store';
 
+/** ライブラリの overlay-export.ts が返すタイムライン（v: 1）のうち、ここで使うところ */
+interface OverlayTimeline {
+  title: string;
+  phases?: unknown[];
+  rows?: unknown[];
+}
+
 /**
  * 配信オーバーレイ（2026-12-15）。シートのタイムラインと軽減のチェックをスプレッドシート側（ライブラリの
- * overlay-export.ts）で書き出してもらい、圧縮して設定ページ（src/overlay/setup.html）の URL の # の後ろに入れる。
- * データはどこにも送らない（URL の # の後ろはサーバーに届かない）
+ * overlay-export.ts）で戦闘ごとに書き出してもらい、選んだ戦闘を圧縮して設定ページ（src/overlay/setup.html）の
+ * URL の # の後ろに入れる。データはどこにも送らない（URL の # の後ろはサーバーに届かない）
  */
 @Component({
   selector: 'app-stream-overlay',
@@ -12,6 +19,8 @@ import { GasStore } from 'src/app/store/gas.store';
   styleUrls: ['./stream-overlay.component.css'],
 })
 export class StreamOverlayComponent implements OnInit, OnDestroy {
+  public timelines: OverlayTimeline[] = [];
+  public selected = 0;
   public url = '';
   public summary = '';
   public error = '';
@@ -19,16 +28,16 @@ export class StreamOverlayComponent implements OnInit, OnDestroy {
   constructor(private gasStore: GasStore, private zone: NgZone) {}
 
   private readonly onMessage = (response: MessageEvent) => {
-    const timeline = response.data?.method === 'endProgress' ? response.data.option?.overlayTimeline : undefined;
-    if (!timeline) return;
-    this.makeUrl(timeline).then(
-      (url) => this.zone.run(() => {
-        this.url = url;
-        const count = Array.isArray(timeline.rows) ? timeline.rows.length : 0;
-        this.summary = `${timeline.title}：フェーズ ${timeline.phases?.length ?? 0}、攻撃 ${count} 行`;
-      }),
-      (e) => this.zone.run(() => (this.error = `設定ページを作れませんでした：${e?.message ?? e}`))
-    );
+    const option = response.data?.method === 'endProgress' ? response.data.option : undefined;
+    if (!Array.isArray(option?.overlayTimelines)) return;
+    this.zone.run(() => {
+      this.timelines = option.overlayTimelines;
+      if (!this.timelines.length) {
+        this.error = 'フェーズタブが見つかりませんでした';
+        return;
+      }
+      this.select(Math.min(Number(option.overlayActive) || 0, this.timelines.length - 1));
+    });
   };
 
   ngOnInit(): void {
@@ -40,9 +49,23 @@ export class StreamOverlayComponent implements OnInit, OnDestroy {
   }
 
   public clickExport() {
+    this.timelines = [];
     this.url = '';
     this.error = '';
     this.gasStore.executeGasMethod('exportOverlayTimeline', {});
+  }
+
+  public select(index: number) {
+    this.selected = index;
+    this.url = '';
+    const timeline = this.timelines[index];
+    this.makeUrl(timeline).then(
+      (url) => this.zone.run(() => {
+        this.url = url;
+        this.summary = `${timeline.title}：フェーズ ${timeline.phases?.length ?? 0}、攻撃 ${timeline.rows?.length ?? 0} 行`;
+      }),
+      (e) => this.zone.run(() => (this.error = `設定ページを作れませんでした：${e?.message ?? e}`))
+    );
   }
 
   /** JSON → deflate-raw → base64url（オーバーレイの js/timeline.js の encodeTimeline と同じ） */

@@ -6,11 +6,15 @@
 
 ## 流れ
 
-1. 軽減表のサイドパネル「配信オーバーレイ」→「設定ページを作る」
-   - スプレッドシート側（ライブラリ version 53 以降の `exportOverlayTimeline`、`src/component/spreadsheet/overlay-export.ts`）が
-     フェーズタブを読み、タイムラインを返す
-   - サイドパネル（`src/app/component/stream-overlay`）が圧縮して `overlay/setup.html#tl=…` のリンクを作る。
-     `#` の後ろはサーバーに送られない
+1. タイムラインを選ぶ。次の 2 通り
+   - 自分のコピーの軽減表のサイドパネル「配信オーバーレイ」→「設定ページを作る」（軽減のスキルも出る）
+     - スプレッドシート側（ライブラリ version 53 以降の `exportOverlayTimeline`、`src/component/spreadsheet/overlay-export.ts`）が
+       フェーズタブを戦闘ごとに読み、タイムラインを返す。戦闘が複数あればサイドパネルで選ぶ（今開いているタブの戦闘を先に選んでおく）
+     - サイドパネル（`src/app/component/stream-overlay`）が圧縮して `overlay/setup.html#tl=…` のリンクを作る。
+       `#` の後ろはサーバーに送られない
+   - 設定ページの「公開中の軽減表から選ぶ」（攻撃と時間だけ。公開中の軽減表には軽減の割り当てがない）
+     - `tools/overlay/public-timelines.mjs` が、note の記事の無料部分の一覧（`src/assets/sheets.json`）にある軽減表を
+       xlsx で取って `src/overlay/timelines/` に変換する。**有料部分の軽減表（一覧で url が null）は使わない**
 2. 設定ページ（`src/overlay/setup.html`）でデザイン・スキルの出し方を選び、OBS につなぎ、ゲームのソースを選ぶ
 3. できた URL を OBS のブラウザソース（1920×1080）に貼る（`src/overlay/overlay.html`）
 4. 手で動かすときと自分用の小窓は操作ページ（`src/overlay/control.html`）。オーバーレイとは OBS WebSocket の
@@ -22,11 +26,24 @@
 
 - 書き出し：種類（G 列）が空で軽減もない行、軽減のない AA、カウントダウン中の行は送らない。
   スキルはチェックを入れ始めた行（使う時点）に付ける
+- 戦闘の分け方：Phase Map に並んだタブはつなげて 1 つの戦闘。Phase Map にないフェーズタブ（絶竜詩の P1 のように、
+  倒すとワイプしても次から始まる所）と、Phase Map のない軽減表（零式）のタブは、タブ 1 つで 1 つの戦闘
+- 同じ表示名のフェーズ（絶アルテマの P4 が 2 タブ）は、タブ名の違う部分を足す（P4 爆撃まで／P4 乱撃から）
 - まとめ（`js/timeline.js` の `prepare`）：同じ名前が 3 秒以内で続くものは「×回数」、同じ秒は 1 枠で名前は「ほか n」
 - フェーズの長さは Phase Map の D 列。空のとき（最後のフェーズなど）はそのフェーズの最後の攻撃まで
 - 名前が入らないときは文字を縮める（元の 60%・16px まで）。箱とカードは折り返す。狭い帯ではスキルをアイコンだけにする
 - アイコンは SaintCoinach で書き出したものを `src/overlay/icons/` に持つ。画面に「© SQUARE ENIX」を出す。
   寄付の募集など営利になるものは置かない（FF14 の著作物利用条件）
+
+## 公開の仕組みに足すこと
+
+`.github/workflows/deploy.yml`（main の手元の変更）の「note からリンクの一覧を作る」の次に、次の手順を足す。
+読めない軽減表は前回のファイル（リポジトリにある `src/overlay/timelines/`）のまま続ける。
+
+```yaml
+      - name: 公開中の軽減表から配信オーバーレイのタイムラインを作る（読めなければ前回のまま）
+        run: node tools/overlay/public-timelines.mjs || true
+```
 
 ## 手元で試す
 

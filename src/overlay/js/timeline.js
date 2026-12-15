@@ -54,6 +54,15 @@ export function prepare(tl) {
     start = ph.end;
     return ph;
   });
+  // 同じ表示名のフェーズ（絶アルテマの P4 が 2 つのタブに分かれているなど）は、タブ名の違う部分を足す
+  for (const ph of phases) {
+    const same = phases.filter(x => x.label === ph.label);
+    if (same.length < 2 || ph.label.includes(' ')) continue;
+    const rest = same.map(x => x.name.replace(/^[^_]*_/, ''));
+    let k = 0;
+    while (rest.every(r => r[k] && r[k] === rest[0][k])) k++;
+    same.forEach((x, i) => { x.label = `${x.label} ${rest[i].slice(k) || i + 1}`; });
+  }
   const skills = tl.skills.map(([j, name, icon]) => ({ job: tl.jobs[j], name, icon }));
   const events = [];
   phases.forEach((ph, pi) => {

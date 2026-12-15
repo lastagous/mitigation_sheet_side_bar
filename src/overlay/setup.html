@@ -46,8 +46,14 @@
 <section id="s0">
   <h2>1. タイムライン</h2>
   <div id="tlInfo"></div>
+  <div id="tlPick">
+    <p style="margin:8px 0 2px"><b style="font-size:14px">公開中の軽減表から選ぶ</b></p>
+    <select id="publicList"><option value="">（読み込んでいます）</option></select>
+    <p class="note">公開中の軽減表には軽減の割り当てがないので、攻撃と時間だけを表示します（スキルは出ません）。
+      スキルも出すときは、自分のコピーの軽減表でサイドパネル「配信オーバーレイ」から開いてください。</p>
+  </div>
   <div id="tlPaste" hidden>
-    <p class="note">軽減表のサイドパネル「配信オーバーレイ」の「設定ページを開く」から開いてください。リンクをコピーした場合は、下に貼り付けても読み込めます。</p>
+    <p class="note">サイドパネルで作ったリンクをコピーした場合は、下に貼り付けても読み込めます。</p>
     <input id="paste" placeholder="https://…/overlay/setup.html#tl=…">
   </div>
 </section>
@@ -102,7 +108,7 @@
 
 <script type="module">
 import { ObsClient } from './js/obs.js';
-import { decodeTimeline, timelineCode, prepare } from './js/timeline.js';
+import { decodeTimeline, encodeTimeline, timelineCode, prepare } from './js/timeline.js';
 import { Tracker, fmtTime } from './js/tracker.js';
 import { DESIGNS, GROUPS, render, fitNames, pushLabels } from './js/designs.js';
 
@@ -122,16 +128,42 @@ async function loadTimeline(c) {
   }
   $('tlPaste').hidden = true;
   const rows = tl.phases.map((p, i) => `<tr><td>${esc(p.label)}</td><td class="num">${fmtTime(p.end - p.start)}</td><td class="num">${tl.events.filter(e => e.phase === i).length}</td></tr>`).join('');
-  $('tlInfo').innerHTML = `<p class="msg ok"><b>${esc(tl.title)}</b> を読み込みました（全体 ${fmtTime(tl.total)}、軽減を入れたジョブ ${tl.jobs.length}）</p>
+  const how = tl.jobs.length ? `軽減を入れたジョブ ${tl.jobs.length}` : '軽減の割り当てなし';
+  $('tlInfo').innerHTML = `<p class="msg ok"><b>${esc(tl.title)}</b> を読み込みました（全体 ${fmtTime(tl.total)}、${how}）</p>
     <table class="ph"><tr><th>フェーズ</th><th>長さ</th><th>表示する攻撃</th></tr>${rows}</table>
-    <p class="note">軽減表を直したときは、サイドパネルから開き直して URL を作り直してください（URL にタイムラインが入っています）。</p>`;
+    <p class="note">軽減表を直したときは、URL を作り直してください（URL にタイムラインが入っています）。</p>`;
   $('s1').classList.remove('off');
   $('s2').classList.remove('off');
   preview();
   update();
 }
+
+// 公開中の軽減表（毎日、note の記事の無料部分の一覧から作る。tools/overlay/public-timelines.mjs）
+async function loadPublicList() {
+  try {
+    const index = await (await fetch('timelines/index.json', { cache: 'no-cache' })).json();
+    $('publicList').innerHTML = '<option value="">（選んでください）</option>' + index.sections.map(sec =>
+      `<optgroup label="${esc(sec.title)}">${sec.items.map(x => `<option value="${esc(x.file)}">${esc(x.title)}</option>`).join('')}</optgroup>`).join('');
+  } catch {
+    $('publicList').innerHTML = '<option value="">（一覧を読めませんでした）</option>';
+  }
+}
+$('publicList').addEventListener('change', async () => {
+  const file = $('publicList').value;
+  if (!file) return;
+  try {
+    const raw = await (await fetch(`timelines/${file}`)).json();
+    const c = await encodeTimeline(raw);
+    history.replaceState(null, '', '#tl=' + c);
+    loadTimeline(c);
+  } catch (e) {
+    $('tlInfo').innerHTML = `<p class="msg ng">読み込めませんでした（${esc(e.message)}）</p>`;
+  }
+});
+loadPublicList();
+
 const c0 = timelineCode();
-if (c0) loadTimeline(c0); else { $('tlInfo').innerHTML = '<p class="msg ng">タイムラインがありません。</p>'; $('tlPaste').hidden = false; }
+if (c0) loadTimeline(c0); else { $('tlInfo').innerHTML = '<p class="note">サイドパネルから開くか、公開中の軽減表から選んでください。</p>'; $('tlPaste').hidden = false; }
 $('paste').addEventListener('change', () => {
   const c = timelineCode(($('paste').value.split('#')[1] || ''));
   if (c) { history.replaceState(null, '', '#tl=' + c); loadTimeline(c); }

@@ -34,7 +34,6 @@
   .pv { width: 704px; height: 396px; overflow: hidden; border-radius: 6px; background: #000; position: relative; }
   .pv .stage { width: 1920px; height: 1080px; transform: scale(.3667); transform-origin: 0 0; position: relative;
                background: radial-gradient(ellipse at 50% 60%, #4a5560 0%, #2b333c 45%, #1b2026 100%); }
-  .pv .ui { position: absolute; border: 2px dashed rgba(255,255,255,.18); border-radius: 6px; color: rgba(255,255,255,.32); font-size: 22px; display: grid; place-items: center; }
   .pvnote { font-size: 13px; color: #5b606b; margin: 6px 0 0; }
   .copyright { color: #5b606b; font-size: 12px; }
 </style>
@@ -183,10 +182,6 @@ document.querySelectorAll('input[name=design], input[name=skills]').forEach(r =>
   preview(); update();
 }));
 
-const ui = (x, y, w, h, t) => `<div class="ui" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">${t}</div>`;
-const gameUI = ui(660, 70, 600, 44, '敵の HP') + ui(760, 122, 400, 30, '詠唱バー') + ui(24, 300, 260, 340, 'パーティリスト') +
-  ui(1640, 330, 250, 200, 'デバフ・ギミック') + ui(24, 780, 560, 190, 'チャットログ') + ui(600, 840, 720, 130, 'ホットバー');
-
 // 見本の場面：軽減を入れた攻撃が 2 つ続く所の、1 つ目の 4 秒前
 function sampleView() {
   const ev = tl.events;
@@ -201,7 +196,7 @@ function sampleView() {
 function preview() {
   if (!tl) return;
   const st = $('pvStage');
-  st.innerHTML = gameUI + render(design, sampleView(), { mode: skillsMode() });
+  st.innerHTML = render(design, sampleView(), { mode: skillsMode() });
   fitNames(st); pushLabels(st);
   const d = DESIGNS.find(x => x.id === design);
   $('pvNote').textContent = `${d.id} ${d.title}：${d.note}`;

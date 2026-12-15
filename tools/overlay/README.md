@@ -8,7 +8,7 @@
 
 1. タイムラインを選ぶ。次の 2 通り
    - 自分のコピーの軽減表のサイドパネル「配信オーバーレイ」→「設定ページを作る」（軽減のスキルも出る）
-     - スプレッドシート側（ライブラリ version 53 以降の `exportOverlayTimeline`、`src/component/spreadsheet/overlay-export.ts`）が
+     - スプレッドシート側（ライブラリ version 52 以降の `exportOverlayTimeline`、`src/component/spreadsheet/overlay-export.ts`）が
        フェーズタブを戦闘ごとに読み、タイムラインを返す。戦闘が複数あればサイドパネルで選ぶ（今開いているタブの戦闘を先に選んでおく）
      - サイドパネル（`src/app/component/stream-overlay`）が圧縮して `overlay/setup.html#tl=…` のリンクを作る。
        `#` の後ろはサーバーに送られない

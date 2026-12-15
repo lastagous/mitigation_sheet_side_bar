@@ -10,15 +10,6 @@
     (click)="clickExport()"
   ></button>
 </div>
-<div *ngIf="timelines.length > 1" class="stream-overlay-result">
-  <label>
-    戦闘
-    <select [ngModel]="selected" (ngModelChange)="select($event)">
-      <option *ngFor="let t of timelines; let i = index" [ngValue]="i">{{ t.title }}</option>
-    </select>
-  </label>
-</div>
-<div *ngIf="url" class="stream-overlay-result">{{ summary }}</div>
 <div class="stream-overlay-button-area stream-overlay-open-area">
   <button
     pButton
@@ -30,5 +21,14 @@
     [disabled]="!url"
     (click)="clickOpen()"
   ></button>
+</div>
+<!-- ボタンの位置が動かないよう、あとから出るものはボタンの下に置く -->
+<div *ngIf="timelines.length > 1" class="stream-overlay-result">
+  <label>
+    戦闘
+    <select [ngModel]="selected" (ngModelChange)="select($event)">
+      <option *ngFor="let t of timelines; let i = index" [ngValue]="i">{{ t.title }}</option>
+    </select>
+  </label>
 </div>
 <div *ngIf="error" class="stream-overlay-error">{{ error }}</div>

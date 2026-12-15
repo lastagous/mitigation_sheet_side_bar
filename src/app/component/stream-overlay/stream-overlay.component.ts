@@ -4,8 +4,6 @@ import { GasStore } from 'src/app/store/gas.store';
 /** ライブラリの overlay-export.ts が返すタイムライン（v: 1）のうち、ここで使うところ */
 interface OverlayTimeline {
   title: string;
-  phases?: unknown[];
-  rows?: unknown[];
 }
 
 /**
@@ -22,7 +20,6 @@ export class StreamOverlayComponent implements OnInit, OnDestroy {
   public timelines: OverlayTimeline[] = [];
   public selected = 0;
   public url = '';
-  public summary = '';
   public error = '';
   /** 「設定ページを作る」を押してから、シートの返事が来るまで */
   public waiting = false;
@@ -78,10 +75,7 @@ export class StreamOverlayComponent implements OnInit, OnDestroy {
     this.url = '';
     const timeline = this.timelines[index];
     this.makeUrl(timeline).then(
-      (url) => this.zone.run(() => {
-        this.url = url;
-        this.summary = `${timeline.title}：フェーズ ${timeline.phases?.length ?? 0}、攻撃 ${timeline.rows?.length ?? 0} 行`;
-      }),
+      (url) => this.zone.run(() => (this.url = url)),
       (e) => this.zone.run(() => (this.error = `設定ページを作れませんでした：${e?.message ?? e}`))
     );
   }

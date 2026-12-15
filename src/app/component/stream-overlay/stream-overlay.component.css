@@ -28,3 +28,7 @@
   max-width: 100%;
   font-size: 13px;
 }
+
+.stream-overlay-open-area {
+  margin-top: 8px;
+}

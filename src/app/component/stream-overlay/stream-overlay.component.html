@@ -22,8 +22,17 @@
     </select>
   </label>
 </div>
-<div *ngIf="url" class="stream-overlay-result">
-  <div>{{ summary }}</div>
-  <a [href]="url" target="_blank" rel="noopener">設定ページを開く（新しいタブ）</a>
+<div *ngIf="url" class="stream-overlay-result">{{ summary }}</div>
+<div class="stream-overlay-button-area stream-overlay-open-area">
+  <button
+    pButton
+    pRipple
+    type="button"
+    label="設定ページを開く"
+    icon="pi pi-external-link"
+    class="p-button-rounded stream-overlay-button"
+    [disabled]="!url"
+    (click)="clickOpen()"
+  ></button>
 </div>
 <div *ngIf="error" class="stream-overlay-error">{{ error }}</div>

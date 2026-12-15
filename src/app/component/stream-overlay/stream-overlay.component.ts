@@ -69,6 +69,11 @@ export class StreamOverlayComponent implements OnInit, OnDestroy {
     this.gasStore.executeGasMethod('exportOverlayTimeline', {});
   }
 
+  /** 設定ページを新しいタブで開く（作るまでは押せない） */
+  public clickOpen() {
+    if (this.url) window.open(this.url, '_blank', 'noopener');
+  }
+
   public select(index: number) {
     this.selected = index;
     this.url = '';

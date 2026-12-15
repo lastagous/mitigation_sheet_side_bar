@@ -188,8 +188,8 @@
 .pipwrap select { font-size: 15px; padding: 4px 8px; background: #22252d; color: #e8eaef; border: 1px solid #3a3f4b; border-radius: 4px; }
 .pip { width: 440px; height: 160px; background: #0f1116; border-radius: 6px; box-shadow: 0 0 0 1px #2c3039;
        padding: 12px 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; }
-.pip .r { display: grid; grid-template-columns: 52px 1fr; gap: 10px; align-items: center; }
-.pip .cd { font-size: 26px; font-weight: 800; text-align: right; }
+.pip .r { display: grid; grid-template-columns: 62px 1fr; gap: 10px; align-items: center; }
+.pip .cd { font-size: 26px; font-weight: 800; text-align: right; white-space: nowrap; }   /* 2 桁の秒でも「24／秒」と割れないように */
 .pip .b { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .pip .nm { font-size: 16px; color: #a9b0be; }
 .pip .grp { font-size: 18px; font-weight: 700; } .pip .chip.named { background: rgba(255,255,255,.08); }

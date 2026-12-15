@@ -35,6 +35,7 @@ import { loadTemplates, SourceWatcher } from './js/capture.js';
 import { Tracker } from './js/tracker.js';
 import { decodeTimeline, timelineCode, prepare } from './js/timeline.js';
 import { render, fitNames, pushLabels } from './js/designs.js';
+import { patch } from './js/animate.js';
 
 const q = new URLSearchParams(location.search);
 const cfg = {
@@ -75,7 +76,7 @@ function draw() {
   const v = tracker.view(Date.now());
   const html = render(cfg.design, v, { mode: cfg.mode });
   if (html !== lastHtml) {               // 変わったときだけ描き直す（名前の縮め直しは重いので）
-    $('stage').innerHTML = lastHtml = html;
+    patch($('stage'), lastHtml = html);   // 差分だけ書き換えて、攻撃の出入りと繰り上がりを動かす
     fitNames($('stage')); pushLabels($('stage'));
   }
   return v;

@@ -29,6 +29,10 @@ export function render(id, v, opts = {}) {
   const [N1 = NONE, N2 = NONE] = v.next;
   const S = n => (n.in == null ? '' : Math.ceil(n.in));
   const sec = n => (n.in == null ? '' : `<span class="num">${S(n)}</span><small>秒</small>`);
+  // 攻撃ごとの目印。同じ攻撃は描き直しても同じ要素のままにして、出入りと繰り上がりを動かす（js/animate.js）
+  const K = (n, p = '') => (n.k ? ` data-k="${p}${n.k}"` : '');
+  // タイムラインの案は 30 秒先までの攻撃を全部出す（2 つだけだと、1 つ過ぎるたびに奥の攻撃が急に現れる）
+  const within = s => v.next.filter(n => n.in != null && n.in <= s);
 
   // スキル：ジョブアイコンの後ろにそのジョブのスキルを並べる。iconOnly は狭い所（名前を選んでいてもアイコンだけ）
   const chips = (sk, iconOnly, alwaysNamed) => {
@@ -70,29 +74,28 @@ export function render(id, v, opts = {}) {
   const R = {
     A1: () => abox('a1', `
       <div class="top">${inline3()}</div>
-      <div class="row"><div class="cd soon">${sec(N1)}</div><div><div class="nm">${nm(N1)}</div>${chips(N1.skills)}</div></div>
-      <div class="row two"><div class="cd">${sec(N2)}</div><div><div class="nm">${nm(N2)}</div>${chips(N2.skills, true)}</div></div>`),
+      <div class="row"${K(N1)}><div class="cd soon">${sec(N1)}</div><div><div class="nm">${nm(N1)}</div>${chips(N1.skills)}</div></div>
+      <div class="row two"${K(N2)}><div class="cd">${sec(N2)}</div><div><div class="nm">${nm(N2)}</div>${chips(N2.skills, true)}</div></div>`),
 
     A2: () => abox('a2', `
       <div class="lb2">次の攻撃</div>
-      <div class="big"><div class="cd soon">${sec(N1)}</div><div class="nm">${nm(N1)}</div></div>
-      ${chips(N1.skills)}
-      <div class="then"><span class="lb">その次</span><b class="num">${S(N2)}${N2.in == null ? '' : '秒'}</b><b>${nm(N2)}</b>${chips(N2.skills, true)}</div>
+      <div class="n1"${K(N1)}><div class="big"><div class="cd soon">${sec(N1)}</div><div class="nm">${nm(N1)}</div></div>
+      ${chips(N1.skills)}</div>
+      <div class="then"${K(N2)}><span class="lb">その次</span><b class="num">${S(N2)}${N2.in == null ? '' : '秒'}</b><b>${nm(N2)}</b>${chips(N2.skills, true)}</div>
       <div class="foot">${inline3()}</div>`),
 
     A3: () => {
       const y = s => Math.min(s, 30) / 30 * 100;
       const ticks = [0, 10, 20, 30].map(s => `<div class="tick num" style="top:${y(s)}%">${s ? '+' + s + '秒' : '今'}</div>`).join('');
-      // 近い攻撃どうしが重ならないよう、2 つ目は 1 つ目から 42% 以上離す（点の位置は少しずれる）
-      const t1 = y(N1.in ?? 0), t2 = Math.max(y(N2.in ?? 0), t1 + 42);
-      const ev = (n, cls, top) => n.in == null || n.in > 30 ? '' : `<div class="ev ${cls}" style="top:${Math.min(top, 100)}%"><span class="dot"></span><div class="b"><span class="nm">${nm(n)}</span><span class="cd num">${S(n)}秒後</span>${chips(n.skills, true)}</div></div>`;
-      return abox('a3', `<div class="top">${inline3()}</div><div class="axis">${ticks}<div class="now"></div>${ev(N1, 'one', t1)}${ev(N2, 'two', t2)}</div>`);
+      // 近い攻撃どうしが重なるときは、pushLabels が下へずらす（点の位置も一緒にずれる）
+      const ev = (n, i) => `<div class="ev ${i ? 'two' : 'one'}"${K(n)} data-y="${y(n.in)}" style="top:${y(n.in)}%"><span class="dot"></span><div class="b"><span class="nm">${nm(n)}</span><span class="cd num">${S(n)}秒後</span>${chips(n.skills, true)}</div></div>`;
+      return abox('a3', `<div class="top">${inline3()}</div><div class="axis">${ticks}<div class="now"></div>${within(30).map(ev).join('')}</div>`);
     },
 
     A4: () => {
       const phPct = Math.min(100, (v.t - ph[1]) / Math.max(1, ph[2] - ph[1]) * 100);
       const totPct = Math.min(100, v.t / Math.max(1, v.total) * 100);
-      const atk = (n, cls) => `<div class="atk ${cls}"><div class="h"><span class="nm">${nm(n)}</span><span class="cd num ${cls === 'one' ? 'soon' : ''}">${S(n)}${n.in == null ? '' : '秒'}</span></div>
+      const atk = (n, cls) => `<div class="atk ${cls}"${K(n)}><div class="h"><span class="nm">${nm(n)}</span><span class="cd num ${cls === 'one' ? 'soon' : ''}">${S(n)}${n.in == null ? '' : '秒'}</span></div>
         <div class="g"><span style="width:${Math.min(30, n.in ?? 0) / 30 * 100}%"></span></div>${chips(n.skills, true)}</div>`;
       return abox('a4', `
       <div class="tms">
@@ -105,55 +108,55 @@ export function render(id, v, opts = {}) {
 
     A5: () => abox('a5', `
       <div class="tbl"><table><tr><th>あと</th><th>攻撃と軽減</th></tr>
-        <tr><td class="cd num soon">${S(N1)}${N1.in == null ? '' : '秒'}</td><td class="nm">${nm(N1)}${chips(N1.skills)}</td></tr>
-        <tr class="two"><td class="cd num">${S(N2)}${N2.in == null ? '' : '秒'}</td><td class="nm">${nm(N2)}${chips(N2.skills, true)}</td></tr></table></div>
+        <tr class="one"${K(N1)}><td class="cd num soon">${S(N1)}${N1.in == null ? '' : '秒'}</td><td class="nm">${nm(N1)}${chips(N1.skills)}</td></tr>
+        <tr class="two"${K(N2)}><td class="cd num">${S(N2)}${N2.in == null ? '' : '秒'}</td><td class="nm">${nm(N2)}${chips(N2.skills, true)}</td></tr></table></div>
       <div class="foot">${inline3()}</div>`),
 
     B1: () => `<div class="b1">
       <div class="tm">${inline3()}</div>
       <div class="sep"></div>
-      <div class="atk"><span class="cd num soon">${S(N1)}${N1.in == null ? '' : '秒'}</span><span class="nm">${nm(N1)}</span>${chips(N1.skills, true)}</div>
+      <div class="atk"${K(N1)}><span class="cd num soon">${S(N1)}${N1.in == null ? '' : '秒'}</span><span class="nm">${nm(N1)}</span>${chips(N1.skills, true)}</div>
       <span class="arrow">${N2.in == null ? '' : '›'}</span>
-      <div class="atk two"><span class="cd num">${S(N2)}${N2.in == null ? '' : '秒'}</span><span class="nm">${nm(N2)}</span>${chips(N2.skills, true)}</div>
+      <div class="atk two"${K(N2)}><span class="cd num">${S(N2)}${N2.in == null ? '' : '秒'}</span><span class="nm">${nm(N2)}</span>${chips(N2.skills, true)}</div>
     </div>`,
 
     B2: () => `<div class="b2">
-      <div class="lines"><div class="l l1"><span class="num soon">${S(N1)}${N1.in == null ? '' : '秒'}</span>${nm(N1)}${chips(N1.skills)}</div>
-      <div class="l l2">${N2.in == null ? '' : `その次　${S(N2)}秒　`}${nm(N2)}${chips(N2.skills, true)}</div></div>
+      <div class="lines"><div class="l l1"${K(N1)}><span class="num soon">${S(N1)}${N1.in == null ? '' : '秒'}</span>${nm(N1)}${chips(N1.skills)}</div>
+      <div class="l l2"${K(N2)}>${N2.in == null ? '' : `その次　${S(N2)}秒　`}${nm(N2)}${chips(N2.skills, true)}</div></div>
       <div class="tm">戦闘 <b class="num">${T(v.elapsed)}</b><br>${esc(v.phase)} 残り <b class="num">${T(v.phaseLeft)}</b>　全体 残り <b class="num">${T(v.totalLeft)}</b></div>
     </div>`,
 
     B3: () => {
       const W = 1500, x = s => Math.min(s, 30) / 30 * W;
       const ticks = [0, 5, 10, 15, 20, 25, 30].map(s => `<div class="tk num" style="left:${x(s)}px">${s ? '+' + s : '今'}</div>`).join('');
-      const vis = n => n.in != null && n.in <= 30;
-      const mk = (n, cls) => vis(n) ? `<div class="mk ${cls}" style="left:${x(n.in)}px"></div>` : '';
-      const ev = (n, cls) => vis(n) ? `<div class="ev ${cls}" data-x="${x(n.in)}" style="left:${x(n.in)}px"><div class="nm"><span class="num">${S(n)}秒</span>${nm(n)}</div>${chips(n.skills, true)}</div>` : '';
+      const list = within(30);
+      const mk = (n, i) => `<div class="mk ${i ? 'two' : 'one'}"${K(n, 'm')} style="left:${x(n.in)}px"></div>`;
+      const ev = (n, i) => `<div class="ev ${i ? 'two' : 'one'}"${K(n)} data-x="${x(n.in)}" style="left:${x(n.in)}px"><div class="nm"><span class="num">${S(n)}秒</span>${nm(n)}</div>${chips(n.skills, true)}</div>`;
       return `<div class="b3">
       <div class="tm">戦闘<b class="num">${T(v.elapsed)}</b><br>${esc(v.phase)} 残り<b class="num">${T(v.phaseLeft)}</b>　全体 残り<b class="num">${T(v.totalLeft)}</b></div>
-      <div class="tl"><div class="base"></div>${ticks}<div class="nowl"></div>${mk(N1, 'one')}${mk(N2, 'two')}${ev(N1, 'one')}${ev(N2, 'two')}</div>
+      <div class="tl"><div class="base"></div>${ticks}<div class="nowl"></div>${list.map(mk).join('')}${list.map(ev).join('')}</div>
     </div>`;
     },
 
     B4: () => `<div class="b4">
-      <div class="r r1"><span class="cd num">${S(N2)}${N2.in == null ? '' : '秒'}</span><span>${nm(N2)}</span>${chips(N2.skills, true)}</div>
-      <div class="r r2"><span class="cd num soon">${S(N1)}${N1.in == null ? '' : '秒'}</span><span>${nm(N1)}</span>${chips(N1.skills)}</div>
+      <div class="r r1"${K(N2)}><span class="cd num">${S(N2)}${N2.in == null ? '' : '秒'}</span><span>${nm(N2)}</span>${chips(N2.skills, true)}</div>
+      <div class="r r2"${K(N1)}><span class="cd num soon">${S(N1)}${N1.in == null ? '' : '秒'}</span><span>${nm(N1)}</span>${chips(N1.skills)}</div>
       <div class="tm">${times3()}</div>
     </div>`,
 
     C1: () => `<div class="c1">
       ${inline3()}
       <span class="sp"></span>
-      <span><b class="num soon">${S(N1)}${N1.in == null ? '' : '秒'}</b> <b>${nm(N1)}</b></span>${chips(N1.skills, true)}
+      <span class="evw one"${K(N1)}><span><b class="num soon">${S(N1)}${N1.in == null ? '' : '秒'}</b> <b>${nm(N1)}</b></span>${chips(N1.skills, true)}</span>
       <span class="sep"></span>
-      <span class="two"><b class="num">${S(N2)}${N2.in == null ? '' : '秒'}</b> ${nm(N2)}</span><span class="two">${chips(N2.skills, true)}</span>
+      <span class="evw two"${K(N2)}><span><b class="num">${S(N2)}${N2.in == null ? '' : '秒'}</b> ${nm(N2)}</span>${chips(N2.skills, true)}</span>
     </div>`,
 
     C2: () => `<div class="c2">
       <div class="tm">${times3('時間切れまで', '全体の時間切れまで')}</div>
       <div class="atks">
-        <div class="atk one"><span class="cd num soon">${S(N1)}${N1.in == null ? '' : '秒'}</span><span class="nm">${nm(N1)}</span>${chips(N1.skills)}</div>
-        <div class="atk two"><span class="cd num">${S(N2)}${N2.in == null ? '' : '秒'}</span><span>${nm(N2)}</span>${chips(N2.skills, true)}</div>
+        <div class="atk one"${K(N1)}><span class="cd num soon">${S(N1)}${N1.in == null ? '' : '秒'}</span><span class="nm">${nm(N1)}</span>${chips(N1.skills)}</div>
+        <div class="atk two"${K(N2)}><span class="cd num">${S(N2)}${N2.in == null ? '' : '秒'}</span><span>${nm(N2)}</span>${chips(N2.skills, true)}</div>
       </div>
     </div>`,
 
@@ -166,8 +169,8 @@ export function render(id, v, opts = {}) {
       <div class="row">
         ${inline3()}
         <span class="sp"></span>
-        <span><b class="num soon">${S(N1)}${N1.in == null ? '' : '秒'}</b> <b>${nm(N1)}</b></span>${chips(N1.skills, true)}
-        <span class="two"><b class="num">${S(N2)}${N2.in == null ? '' : '秒'}</b> ${nm(N2)}</span><span class="two">${chips(N2.skills, true)}</span>
+        <span class="evw one"${K(N1)}><span><b class="num soon">${S(N1)}${N1.in == null ? '' : '秒'}</b> <b>${nm(N1)}</b></span>${chips(N1.skills, true)}</span>
+        <span class="evw two"${K(N2)}><span><b class="num">${S(N2)}${N2.in == null ? '' : '秒'}</b> ${nm(N2)}</span>${chips(N2.skills, true)}</span>
       </div>
     </div>`;
     },
@@ -176,18 +179,18 @@ export function render(id, v, opts = {}) {
       <div class="card tm"><div><span class="lb">戦闘</span><span class="num">${T(v.elapsed)}</span></div>
         <div><span class="lb">${esc(v.phase)} 残り</span><span class="num">${T(v.phaseLeft)}</span></div>
         <div><span class="lb">全体 残り</span><span class="num">${T(v.totalLeft)}</span></div></div>
-      ${N1.in == null ? '' : `<div class="card one"><div class="h"><span class="nm">${nm(N1)}</span><span class="cd num soon">${S(N1)}秒</span></div>${chips(N1.skills)}</div>`}
-      ${N2.in == null ? '' : `<div class="card two"><div class="h"><span class="nm">${nm(N2)}</span><span class="cd num">${S(N2)}秒</span></div>${chips(N2.skills)}</div>`}
+      ${N1.in == null ? '' : `<div class="card one"${K(N1)}><div class="h"><span class="nm">${nm(N1)}</span><span class="cd num soon">${S(N1)}秒</span></div>${chips(N1.skills)}</div>`}
+      ${N2.in == null ? '' : `<div class="card two"${K(N2)}><div class="h"><span class="nm">${nm(N2)}</span><span class="cd num">${S(N2)}秒</span></div>${chips(N2.skills)}</div>`}
     </div>`,
 
     C5: () => {
       const W = 1150, x = s => Math.min(s, 30) / 30 * W;
-      const vis = n => n.in != null && n.in <= 30;
-      const mk = (n, cls) => vis(n) ? `<div class="mk ${cls}" style="left:${x(n.in)}px"></div>` : '';
-      const ev = (n, cls) => vis(n) ? `<div class="ev ${cls}" data-x="${x(n.in)}" style="left:${x(n.in)}px"><div class="h"><span class="cd num">${S(n)}秒</span><span class="nm">${nm(n)}</span></div>${chips(n.skills, true)}</div>` : '';
+      const list = within(30);
+      const mk = (n, i) => `<div class="mk ${i ? 'two' : 'one'}"${K(n, 'm')} style="left:${x(n.in)}px"></div>`;
+      const ev = (n, i) => `<div class="ev ${i ? 'two' : 'one'}"${K(n)} data-x="${x(n.in)}" style="left:${x(n.in)}px"><div class="h"><span class="cd num">${S(n)}秒</span><span class="nm">${nm(n)}</span></div>${chips(n.skills, true)}</div>`;
       return `<div class="c5">
       <div class="tm">${inline3()}</div>
-      <div class="tl">${mk(N1, 'one')}${mk(N2, 'two')}${ev(N1, 'one')}${ev(N2, 'two')}</div>
+      <div class="tl">${list.map(mk).join('')}${list.map(ev).join('')}</div>
     </div>`;
     },
   };
@@ -207,7 +210,7 @@ export function renderPip(v, job) {
   const row = (n, cls) => {
     if (!n) return '';
     const sk = mine(n);
-    return `<div class="r ${cls}"><div class="cd num ${cls === 'one' ? 'soon' : ''}">${Math.ceil(n.in)}秒</div>
+    return `<div class="r ${cls}"${n.k ? ` data-k="${n.k}"` : ''}><div class="cd num ${cls === 'one' ? 'soon' : ''}">${Math.ceil(n.in)}秒</div>
       <div class="b"><span class="nm">${nm(n)}</span>${sk.length ? chipsNamed(sk) : '<span class="none">出番なし</span>'}</div></div>`;
   };
   const [n1, n2] = v.next;
@@ -215,7 +218,7 @@ export function renderPip(v, job) {
   if (!n1) html = '<div class="none">この先の攻撃はありません</div>';
   else if (job && !mine(n1).length && !(n2 && mine(n2).length)) {
     const n = v.next.slice(2).find(x => mine(x).length);
-    if (n) html += `<div class="mine">自分の次の出番　${Math.ceil(n.in)}秒後　${nm(n)}　${mine(n).map(s => esc2(s.name)).join('・')}</div>`;
+    if (n) html += `<div class="mine" data-k="mine${n.k}">自分の次の出番　${Math.ceil(n.in)}秒後　${nm(n)}　${mine(n).map(s => esc2(s.name)).join('・')}</div>`;
   }
   return html;
 }
@@ -231,15 +234,33 @@ export function fitNames(root) {
   });
 }
 
-// 横のタイムライン（B3・C5）：前の名前と重なるときは右へずらす（本当の時刻は下の印で示す）
+// タイムライン（B3・C5 は横、A3 は縦）：前の名前と重なるときは先へずらす（本当の時刻は印で示す）。
+// 枠からはみ出す名前は隠す（off。近づいて入るようになると、ふわっと出る）。
+// 幅・高さを先にまとめて測ってから位置を書く（書いては測るを繰り返すと、動かしている途中の位置が乱れる）
 export function pushLabels(root) {
   root.querySelectorAll('.tl').forEach(tl => {
+    const evs = [...tl.querySelectorAll('.ev[data-x]:not(.fx-leave)')];
+    const size = evs.map(ev => ev.offsetWidth);
+    const room = tl.clientWidth;
     let min = 0;
-    tl.querySelectorAll('.ev[data-x]').forEach(ev => {
+    evs.forEach((ev, i) => {
       const x = +ev.dataset.x, left = Math.max(x, min);
       ev.style.left = left + 'px';
       ev.classList.toggle('shift', left > x);
-      min = left + ev.offsetWidth + 16;
+      ev.classList.toggle('off', i > 0 && left + size[i] > room + 8);
+      min = left + size[i] + 16;
+    });
+  });
+  root.querySelectorAll('.axis').forEach(ax => {
+    const evs = [...ax.querySelectorAll('.ev[data-y]:not(.fx-leave)')];
+    const size = evs.map(ev => ev.offsetHeight);
+    const room = ax.clientHeight;
+    let min = -Infinity;
+    evs.forEach((ev, i) => {
+      const y = +ev.dataset.y / 100 * room, top = Math.max(y, min);
+      ev.style.top = top + 'px';
+      ev.classList.toggle('off', i > 0 && top + size[i] - 16 > room + 8);
+      min = top + size[i] + 8;
     });
   });
 }

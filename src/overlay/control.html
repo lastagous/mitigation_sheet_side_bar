@@ -58,6 +58,7 @@
 <script type="module">
 import { ObsClient, EVENTS } from './js/obs.js';
 import { renderPip, fitNames } from './js/designs.js';
+import { patch } from './js/animate.js';
 import { fmtTime } from './js/tracker.js';
 
 const $ = id => document.getElementById(id);
@@ -100,7 +101,7 @@ function show(v) {
   const html = head + renderPip(v, $('job').value);
   if (html === lastHtml) return;
   lastHtml = html;
-  $('mini').innerHTML = html;
+  patch($('mini'), html);   // 攻撃の出入りと繰り上がりを動かす（オーバーレイと同じ）
   fitNames($('mini'));
 }
 

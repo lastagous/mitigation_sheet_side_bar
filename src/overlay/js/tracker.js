@@ -76,7 +76,7 @@ export class Tracker {
       phases: this.tl.phases.map(p => [p.label, p.start, p.end]),
       jobs: this.tl.jobs,
       next: this.tl.events.filter(e => e.abs > t + 1e-6).slice(0, count)
-        .map(e => ({ in: e.abs - t, parts: e.parts, skills: e.skills })),
+        .map(e => ({ k: e.abs.toFixed(2), in: e.abs - t, parts: e.parts, skills: e.skills })), // k：攻撃ごとの目印（描き直しのアニメーション用）
     };
   }
 }

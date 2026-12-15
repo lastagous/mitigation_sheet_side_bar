@@ -39,7 +39,7 @@
 .a2 .big { display: flex; align-items: baseline; gap: 16px; }
 .a2 .big .cd { font-size: 84px; font-weight: 800; line-height: 1; white-space: nowrap; flex: none; } .a2 .big .cd small { font-size: 28px; }
 .a2 .big .nm { font-size: 32px; font-weight: 700; }
-.a2 > .chips { margin-top: 8px; } .a2 > .chips .grp { font-size: 22px; }
+.a2 .n1 > .chips { margin-top: 8px; } .a2 .n1 > .chips .grp { font-size: 22px; }
 .a2 .then { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.12);
             display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 22px; opacity: .8; }
 .a2 .then .grp { font-size: 16px; }
@@ -229,3 +229,21 @@
 .c1 .cr, .c3 .cr { bottom: -15px; } .b3 .cr { bottom: auto; top: 4px; }
 .pip { color: #f1f3f7; font-family: "Noto Sans JP", "Yu Gothic UI", "Meiryo", sans-serif; }
 .a5 .tbl { flex: 1; min-height: 0; overflow: hidden; } .a5 td { padding: 10px 8px; }
+
+/* ---- 動き（js/animate.js） ----
+   攻撃ごとの要素（data-k）：現れるときと消えるときはふわっと、「その次」が「次」になるときは色と濃さが移る。
+   位置の入れ替わりは animate.js がすべらせる。タイムラインの印と名前は、時間の進みに合わせて滑らかに動く */
+.c1 .evw, .c3 .evw { display: inline-flex; align-items: center; gap: inherit; }
+.design [data-k], .design [data-k] * { transition: color .5s, opacity .5s, border-color .5s, background-color .5s; }
+.tl .ev, .tl .mk, .axis .ev { transition: left .25s linear, top .25s linear, color .5s, opacity .5s, border-color .5s, background-color .5s; }
+.tl .ev.off, .axis .ev.off { opacity: 0 !important; }
+@keyframes fx-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes fx-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-16px); } }
+@keyframes fx-fade-in { from { opacity: 0; } }
+@keyframes fx-fade-out { to { opacity: 0; } }
+.fx-in { animation: fx-in .4s ease-out both; transition: none !important; }
+.fx-out { animation: fx-out .2s ease-in forwards; pointer-events: none; }
+/* 位置を CSS の transform で決めている要素（タイムラインの印と名前、表の行）は、濃さだけを変える */
+.tl .fx-in, .axis .fx-in, tr.fx-in { animation-name: fx-fade-in; }
+.tl .fx-out, .axis .fx-out, tr.fx-out { animation-name: fx-fade-out; }
+.pip { position: relative; }

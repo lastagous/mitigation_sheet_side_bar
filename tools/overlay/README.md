@@ -70,11 +70,17 @@ python -m http.server 5501 --bind 127.0.0.1 --directory src/overlay
 
 ## アイコンの更新
 
+アイコンはすべて同梱する（XIVAPI などの外部には取りに行かない）。リポジトリの一番上で：
+
 ```
-python tools/overlay/copy_icons.py <運用ツールの books/*.json …> --sc F:/SaintCoinach.Cmd --out src/overlay/icons
+python -I tools/overlay/copy_icons.py --library F:/work/mitigation_sheet_library --sc F:/SaintCoinach.Cmd
 ```
 
-Skill タブの「Icon Path」の番号と、21 ジョブ（062100＋ClassJob の番号）、ロール（062581〜062583）を写す。
+- スキル：ライブラリの `src/util/skill-icons.ts`（スキル名 → 番号）にある番号 → `src/overlay/icons/action`
+- ジョブ：21 ジョブ（062100＋ClassJob の番号）とロール（062581〜062583）→ `src/overlay/icons/job`
+- サイドバーの画面のアイコン（スクリプトの `APP_ICONS`）→ `src/assets/icon/game`。076951（読み込み中の絵）だけは書き出しにないので手持ちの画像
+
+スキルを足したときは、先にライブラリの `skill-icons.ts` に 1 行足し、ライブラリの `tools/make_skill_icons.py`（チェックの一覧用の埋め込み）とこのスクリプトを実行する。
 新しい版の書き出しが壊れていることがある（2026.07.16 版）ので、古い版と絵が大きく違うときは古い版を使う。
 
 ## 見本の画像

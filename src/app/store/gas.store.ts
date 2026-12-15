@@ -1,9 +1,12 @@
-import { Injectable, isDevMode } from '@angular/core';
+import { Injectable } from '@angular/core';
 
 @Injectable()
 export class GasStore {
-  /** 開発用サーバー（ng serve）で動かしているとき。スプレッドシートがないので「読み込み中」を出さず、全部の欄を出す */
-  private readonly debug = isDevMode();
+  /**
+   * 返事をくれる相手（スプレッドシートの side-panel.html か tools/debug.html）がいないとき＝ページを直接開いたとき。
+   * 「読み込み中」を出すと消えないので出さず、全部の欄を出す。ng serve でもシートの中から開いたときは普段どおり
+   */
+  private readonly debug = window.parent === window;
   private _isProgress = false;
   private _hasApiKey = false;
   private _existSettingSheet = this.debug;
@@ -37,7 +40,7 @@ export class GasStore {
   public executeGasMethod(method: string, option: Object) {
     if (this.debug) {
       // スプレッドシートからの返事は来ないので、待たない（何を頼んだかはコンソールに出す）
-      console.log('GAS への要求（開発モード）', method, option);
+      console.log('GAS への要求（返事をくれる相手なし）', method, option);
     } else {
       this.isProgress = true;
     }

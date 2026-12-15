@@ -204,7 +204,7 @@ function preview() {
   st.innerHTML = gameUI + render(design, sampleView(), { mode: skillsMode() });
   fitNames(st); pushLabels(st);
   const d = DESIGNS.find(x => x.id === design);
-  $('pvNote').textContent = `${d.id} ${d.title}：${d.note}（点線の枠はゲームの UI の目安です）`;
+  $('pvNote').textContent = `${d.id} ${d.title}：${d.note}`;
 }
 
 // ---- 3. OBS ----

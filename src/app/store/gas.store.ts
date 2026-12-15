@@ -1,10 +1,12 @@
-import { Injectable } from '@angular/core';
+import { Injectable, isDevMode } from '@angular/core';
 
 @Injectable()
 export class GasStore {
+  /** 開発用サーバー（ng serve）で動かしているとき。スプレッドシートがないので「読み込み中」を出さず、全部の欄を出す */
+  private readonly debug = isDevMode();
   private _isProgress = false;
   private _hasApiKey = false;
-  private _existSettingSheet = false;
+  private _existSettingSheet = this.debug;
 
   constructor() {}
 
@@ -13,7 +15,7 @@ export class GasStore {
   }
 
   public set isProgress(value: boolean) {
-    this._isProgress = value;
+    this._isProgress = this.debug ? false : value;
   }
 
   public get hasApiKey(): boolean {
@@ -33,7 +35,12 @@ export class GasStore {
   }
 
   public executeGasMethod(method: string, option: Object) {
-    this.isProgress = true;
+    if (this.debug) {
+      // スプレッドシートからの返事は来ないので、待たない（何を頼んだかはコンソールに出す）
+      console.log('GAS への要求（開発モード）', method, option);
+    } else {
+      this.isProgress = true;
+    }
     window?.parent?.postMessage({ method: method, param: option }, '*');
   }
 }

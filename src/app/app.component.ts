@@ -19,33 +19,25 @@ export class AppComponent implements OnInit {
 
   ngOnInit(): void {
     this.primengConfig.ripple = true;
+    // スプレッドシート側（ライブラリの side-panel.html）からの返事。
+    // 初期値（API キーの有無、設定タブの有無、ジョブのチェック）は、最初と API キーの設定の後だけ届く。それ以外は終わった知らせとエラーだけ
     window.addEventListener('message', (response) => {
-      console.log(response);
-      if (response.data.method === 'endProgress') {
-        this.gasStore.isProgress = false;
-        this.gasStore.hasApiKey = response.data.option.hasApiKey;
-        this.gasStore.existSettingSheet =
-          response.data.option.existSettingSheet;
-        response.data.option.viewJobList.forEach(
-          (viewJob: { name: Job_JP; check: boolean }) => {
-            const job = this.jobStore.jobList.find(
-              (job) => job.name.jp === viewJob.name
-            );
-            if (job) {
-              job.check = viewJob.check;
-            }
-          }
-        );
-        if (response.data.option.error) {
-          this.messageService.add({
-            severity: 'error',
-            summary: 'Error',
-            detail: response.data.option.error.message,
-            sticky: true,
-          });
-        }
-      } else if (response.data.type == 'webpackOk') {
-        this.gasStore.executeGasMethod('getInitialParam', {});
+      if (response.data?.method !== 'endProgress') return;
+      const option = response.data.option ?? {};
+      this.gasStore.isProgress = false;
+      if (option.hasApiKey !== undefined) this.gasStore.hasApiKey = option.hasApiKey;
+      if (option.existSettingSheet !== undefined) this.gasStore.existSettingSheet = option.existSettingSheet;
+      (option.viewJobList ?? []).forEach((viewJob: { name: Job_JP; check: boolean }) => {
+        const job = this.jobStore.jobList.find((job) => job.name.jp === viewJob.name);
+        if (job) job.check = viewJob.check;
+      });
+      if (option.error) {
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: option.error.message,
+          sticky: true,
+        });
       }
     });
   }
@@ -58,5 +50,4 @@ export class AppComponent implements OnInit {
     return this.gasStore.existSettingSheet;
   }
 
-  title = 'mitigation_sheet_side_bar';
 }

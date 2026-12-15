@@ -36,9 +36,8 @@ export class StreamOverlayComponent implements OnInit, OnDestroy {
       // 失敗したか、シートのライブラリが配信オーバーレイに対応していない（古い版）
       this.zone.run(() => {
         this.waiting = false;
-        this.error = option.error?.message
-          ? `シートから書き出せませんでした：${option.error.message}`
-          : 'シートから書き出せませんでした。シートのライブラリが配信オーバーレイに対応した版か確かめてください';
+        // エラーの中身は、画面全体の通知（app.component）が出す
+        if (!option.error) this.error = 'シートから書き出せませんでした。シートのライブラリが配信オーバーレイに対応した版か確かめてください';
       });
       return;
     }

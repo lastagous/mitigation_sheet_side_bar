@@ -1,11 +1,11 @@
-.print-mitigation-button-area {
+.view-checks-button-area {
   margin-top: 8px;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
 }
 
-.print-mitigation-button {
+.view-checks-button {
   flex-grow: 1;
   margin-right: 8px;
 }

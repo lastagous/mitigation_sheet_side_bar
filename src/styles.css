@@ -42,3 +42,8 @@ p-blockUI {
   width: auto !important;
   left: 20px;
 }
+
+/* 見出しの「i」（app-info-tip）を右に寄せたので、折りたたみのアイコンはその隣に置く */
+.p-panel .p-panel-header app-info-tip ~ .p-panel-icons {
+  margin-left: 4px;
+}

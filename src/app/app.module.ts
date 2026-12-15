@@ -21,19 +21,21 @@ import { JobStore } from './store/job.store';
 import { SelectJobComponent } from './component/select-job/select-job.component';
 import { GasStore } from './store/gas.store';
 import { HideAaComponent } from './component/hide-aa/hide-aa.component';
-import { PrintMitigationComponent } from './component/print-mitigation/print-mitigation.component';
-import { DownloadSpespeComponent } from './component/download-spespe/download-spespe.component';
 import { GenerateSheetComponent } from './component/generate-sheet/generate-sheet.component';
+import { OtherSheetsComponent } from './component/other-sheets/other-sheets.component';
+import { ViewChecksComponent } from './component/view-checks/view-checks.component';
+import { InfoTipComponent } from './component/info-tip/info-tip.component';
 import { StreamOverlayComponent } from './component/stream-overlay/stream-overlay.component';
 
 @NgModule({
   declarations: [
     AppComponent,
-    DownloadSpespeComponent,
     HideAaComponent,
-    PrintMitigationComponent,
     SelectJobComponent,
     GenerateSheetComponent,
+    OtherSheetsComponent,
+    ViewChecksComponent,
+    InfoTipComponent,
     StreamOverlayComponent,
   ],
   imports: [

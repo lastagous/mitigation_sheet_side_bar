@@ -2,27 +2,51 @@
   <div class="content">
     <div class="contents">
       <p-scrollPanel [style]="{ width: '100%', height: '100%' }">
-        <p-panel header="選択ジョブ列の一括表示">
+        <p-panel>
+          <ng-template pTemplate="header">
+            <span class="p-panel-title">選択ジョブ列の一括表示</span>
+            <app-info-tip text="選んだジョブと、対象・効果で絞ったスキルの列だけを、フェーズタブに表示します。ほかの列は隠し、隠した列のチェックは外れます。"></app-info-tip>
+          </ng-template>
           <app-select-job></app-select-job>
         </p-panel>
         <p-divider></p-divider>
-        <p-panel header="不要行の一括非表示">
+        <p-panel>
+          <ng-template pTemplate="header">
+            <span class="p-panel-title">不要行の一括非表示</span>
+            <app-info-tip text="フェーズタブで、攻撃名に「AA」を含む行（オートアタック）をまとめて隠します。"></app-info-tip>
+          </ng-template>
           <app-hide-aa></app-hide-aa>
         </p-panel>
         <p-divider></p-divider>
-        <p-panel header="軽減一覧のテキスト表示">
-          <app-print-mitigation></app-print-mitigation>
+        <p-panel>
+          <ng-template pTemplate="header">
+            <span class="p-panel-title">チェックの一覧</span>
+            <app-info-tip text="フェーズタブで軽減にチェックした内容を、フェーズごとにジョブとスキルのアイコンの表にします。隠した行は含めません。表は画像で保存できます。"></app-info-tip>
+          </ng-template>
+          <app-view-checks></app-view-checks>
         </p-panel>
         <p-divider></p-divider>
-        <p-panel header="タイムラインファイルの DL">
-          <app-download-spespe></app-download-spespe>
-        </p-panel>
-        <p-divider></p-divider>
-        <p-panel header="配信オーバーレイ">
+        <p-panel>
+          <ng-template pTemplate="header">
+            <span class="p-panel-title">配信オーバーレイ</span>
+            <app-info-tip text="このシートの攻撃と軽減のチェックから、配信用オーバーレイ（OBS）の設定ページを作ります。"></app-info-tip>
+          </ng-template>
           <app-stream-overlay></app-stream-overlay>
         </p-panel>
+        <p-divider></p-divider>
+        <p-panel [toggleable]="true" [collapsed]="true">
+          <ng-template pTemplate="header">
+            <span class="p-panel-title">ほかの軽減表</span>
+            <app-info-tip text="公開しているほかの軽減表の一覧です。リンクは新しいタブで開きます。"></app-info-tip>
+          </ng-template>
+          <app-other-sheets></app-other-sheets>
+        </p-panel>
         <p-divider *ngIf="existSettingSheet"></p-divider>
-        <p-panel *ngIf="existSettingSheet" header="軽減表の自動生成">
+        <p-panel *ngIf="existSettingSheet">
+          <ng-template pTemplate="header">
+            <span class="p-panel-title">軽減表の自動生成</span>
+            <app-info-tip text="FF Logs の API キーを設定してから、FF Logs のログの URL を貼ると、そのログの攻撃から軽減表を作ります。"></app-info-tip>
+          </ng-template>
           <app-generate-sheet></app-generate-sheet>
         </p-panel>
       </p-scrollPanel>

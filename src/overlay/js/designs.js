@@ -199,7 +199,7 @@ export function render(id, v, opts = {}) {
   return `<div class="design mode-${mode}">${html}</div>`;
 }
 
-// 小窓（PiP）：自分のジョブのスキルだけを、名前付きで出す
+// カンペ（PiP）：自分のジョブのスキルだけを、名前付きで出す
 export function renderPip(v, job) {
   const mine = n => n.skills.filter(s => s.job === job);
   const esc2 = esc;

@@ -17,7 +17,7 @@
        xlsx で取って `src/overlay/timelines/` に変換する。**有料部分の軽減表（一覧で url が null）は使わない**
 2. 設定ページ（`src/overlay/setup.html`）でデザイン・スキルの出し方を選び、OBS につなぎ、ゲームのソースを選ぶ
 3. できた URL を OBS のブラウザソース（1920×1080）に貼る（`src/overlay/overlay.html`）
-4. 手で動かすときと自分用の小窓は操作ページ（`src/overlay/control.html`）。オーバーレイとは OBS WebSocket の
+4. 手動コントロールとカンペは操作ページ（`src/overlay/control.html`）。オーバーレイとは OBS WebSocket の
    BroadcastCustomEvent でやり取りする
 
 `src/overlay/` は Angular のビルドで `overlay/` にそのまま写す（angular.json の assets）。
@@ -91,4 +91,4 @@ python -I tools/overlay/copy_icons.py --library F:/work/mitigation_sheet_library
 
 ## 未確認
 
-- OBS の実機、https の Pages から ws://127.0.0.1 への接続、小窓をゲームの上に出したときの見え方
+- OBS の実機、https の Pages から ws://127.0.0.1 への接続、カンペをゲームの上に出したときの見え方

@@ -182,7 +182,7 @@
 .c5 .ev.two { opacity: .78; }
 .c5 .ev { bottom: 10px; } .c5 .mk { position: absolute; bottom: 0; width: 4px; height: 8px; background: #ffd166; } .c5 .mk.two { background: #8d94a3; }
 
-/* 小窓 */
+/* カンペ（操作ページの PiP） */
 .pipwrap { display: flex; gap: 24px; align-items: flex-start; }
 .pipwrap label { font-size: 14px; color: #aab0bd; display: block; margin-bottom: 6px; }
 .pipwrap select { font-size: 15px; padding: 4px 8px; background: #22252d; color: #e8eaef; border: 1px solid #3a3f4b; border-radius: 4px; }

@@ -59,7 +59,7 @@ export class Tracker {
   }
 
   // ---- 表示用 ----
-  // next：これから来る枠（in は残り秒）。デザインは 2 つ、小窓は自分の次の出番を探すので多めに渡す
+  // next：これから来る枠（in は残り秒）。デザインは 2 つ、カンペは自分の次の出番を探すので多めに渡す
   view(now, count = 12) {
     const t = this.position(now);
     const pi = this.phaseAt(t);

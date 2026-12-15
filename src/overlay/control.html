@@ -18,6 +18,8 @@
   .note { color: #5b606b; font-size: 13px; margin: 4px 0; }
   .copyright { color: #5b606b; font-size: 12px; margin-top: 32px; }
 
+  /* ボタンのアイコン（線の絵。文字と同じ色） */
+  .ic { width: 16px; height: 16px; vertical-align: -3px; margin-right: 6px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   /* 小窓（PiP）に出す部分。ゲームの上に重なるので暗い色にする */
   #mini { width: 440px; min-height: 160px; height: auto; color: #f1f3f7; font-family: "Noto Sans JP", "Yu Gothic UI", sans-serif; }
   #mini .head { display: flex; justify-content: space-between; font-size: 14px; color: #a9b0be; }
@@ -29,17 +31,16 @@
 <section>
   <label>OBS WebSocket <input id="url" value="ws://127.0.0.1:4455" size="22"></label>
   <label>パスワード <input id="pw" type="password" size="14"></label>
-  <button id="connect">接続</button>
+  <button id="connect"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"/></svg>接続</button>
   <span class="status" id="status">未接続</span>
   <p class="note">設定ページで接続を確かめると、このブラウザに保存された内容で自動的につながります。</p>
 </section>
 
 <section>
   <h2>手で動かす</h2>
-  <button data-cmd="start">開始</button>
-  <button data-cmd="wipe">ワイプ</button>
-  <button data-cmd="prev">前のフェーズ</button>
-  <button data-cmd="next">次のフェーズ</button>
+  <button data-cmd="start"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>開始</button>
+  <button data-cmd="wipe"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>ワイプ</button>
+  <button data-cmd="next"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4l10 8-10 8z"/><path d="M19 5v14"/></svg>次のフェーズ</button>
   <p class="note">開始とワイプは画面から自動で判定します。外れたときだけ使ってください。
     ゲーム中のフェーズの切り替えは OBS のホットキーが便利です（シーンに「次のフェーズ」という名前のソースを置き、
     OBS の設定 → ホットキーでその表示・非表示にキーを割り当てます）。</p>
@@ -48,7 +49,7 @@
 <section>
   <h2>自分用の小窓</h2>
   <label>ジョブ <select id="job"><option value="">（オーバーレイからの情報を待っています）</option></select></label>
-  <button id="pip">小窓で表示</button>
+  <button id="pip"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="11" width="7" height="6" rx="1"/></svg>小窓で表示</button>
   <p class="note" id="pipNote">選んだジョブのスキルだけを、ゲームの上に常に手前に出る小窓で表示します。ゲームはボーダーレスウィンドウにしてください。</p>
   <div id="miniHome"><div id="mini" class="pip"><div class="none">オーバーレイからの情報を待っています</div></div></div>
 </section>
@@ -62,6 +63,8 @@ import { patch } from './js/animate.js';
 import { fmtTime } from './js/tracker.js';
 
 const $ = id => document.getElementById(id);
+// 小窓を開くと #mini は小窓の文書へ移り、このページの getElementById では見つからなくなるので、最初に持っておく
+const mini = $('mini');
 for (const k of ['url', 'pw']) {
   $(k).value = localStorage.getItem(`ffxo:ctl:${k}`) ?? $(k).value;
   $(k).addEventListener('change', () => localStorage.setItem(`ffxo:ctl:${k}`, $(k).value));
@@ -101,17 +104,18 @@ function show(v) {
   const html = head + renderPip(v, $('job').value);
   if (html === lastHtml) return;
   lastHtml = html;
-  patch($('mini'), html);   // 攻撃の出入りと繰り上がりを動かす（オーバーレイと同じ）
-  fitNames($('mini'));
+  patch(mini, html);   // 攻撃の出入りと繰り上がりを動かす（オーバーレイと同じ）
+  fitNames(mini);
 }
 
 // ---- 小窓（Document Picture-in-Picture） ----
+const PIP_W = 460, PIP_H = 190;
 if (!('documentPictureInPicture' in window)) {
   $('pip').disabled = true;
   $('pipNote').textContent = 'このブラウザは小窓に対応していません。Chrome か Edge で開いてください。';
 }
 $('pip').addEventListener('click', async () => {
-  const win = await documentPictureInPicture.requestWindow({ width: 460, height: 190 });
+  const win = await documentPictureInPicture.requestWindow({ width: PIP_W, height: PIP_H });
   // アイコンの相対パスがこのページと同じ場所を指すようにする
   const base = win.document.createElement('base');
   base.href = location.href;
@@ -122,9 +126,21 @@ $('pip').addEventListener('click', async () => {
     style.textContent = [...s.cssRules].map(r => r.cssText).join('\n');
     win.document.head.append(style);
   }
-  win.document.body.style.cssText = 'margin:0;background:#0f1116';
-  win.document.body.append($('mini'));
-  win.addEventListener('pagehide', () => $('miniHome').append($('mini')));
+  win.document.body.style.cssText = 'margin:0;background:#0f1116;overflow:hidden';
+  win.document.body.append(mini);
+  // 小窓いっぱいに出す。中身は 460×190 を基準に、窓の大きさに合わせて拡大・縮小する
+  const fill = () => {
+    const z = Math.min(win.innerWidth / PIP_W, win.innerHeight / PIP_H);
+    Object.assign(mini.style, { zoom: z, width: win.innerWidth / z + 'px', height: win.innerHeight / z + 'px', minHeight: '0' });
+    fitNames(mini);
+  };
+  fill();
+  win.addEventListener('resize', fill);
+  win.addEventListener('pagehide', () => {
+    Object.assign(mini.style, { zoom: '', width: '', height: '', minHeight: '' });
+    $('miniHome').append(mini);
+    fitNames(mini);
+  });
 });
 </script>
 </body>

@@ -13,6 +13,8 @@
   label { display: inline-block; margin: 0 14px 6px 0; }
   input, select { font: inherit; padding: 3px 8px; }
   button { font: inherit; padding: 5px 16px; border: 1px solid #b8bcc6; border-radius: 6px; background: #fff; cursor: pointer; }
+  /* ボタンのアイコン（線の絵。文字と同じ色） */
+  .ic { width: 16px; height: 16px; vertical-align: -3px; margin-right: 6px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   button.primary { background: #1f4fd1; border-color: #1f4fd1; color: #fff; }
   .msg { margin: 6px 0 0; }
   .ok { color: #17703a; } .ng { color: #b00020; }
@@ -100,7 +102,8 @@
     <li>ゲームのソースより上に置きます。位置は OBS の変換（Ctrl＋E）や切り取りで合わせてください</li>
     <li>この URL には OBS のパスワードが入っています。配信画面や SNS に映さないでください</li>
   </ol>
-  <p class="note">手で開始・ワイプ・フェーズを動かすときと、自分用の小窓を出すときは <a href="control.html" target="_blank">操作ページ</a> を Chrome か Edge で開きます。</p>
+  <p class="note">手で開始・ワイプ・フェーズを動かすときと、自分用の小窓を出すときは、操作ページを Chrome か Edge で開きます。</p>
+  <button id="openControl" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>操作ページを開く</button>
 </section>
 
 <p class="copyright">© SQUARE ENIX</p>
@@ -201,6 +204,8 @@ function preview() {
   const d = DESIGNS.find(x => x.id === design);
   $('pvNote').textContent = `${d.id} ${d.title}：${d.note}`;
 }
+
+$('openControl').addEventListener('click', () => window.open('control.html', '_blank'));
 
 // ---- 3. OBS ----
 const obsSaved = { url: localStorage.getItem('ffxo:ctl:url'), pw: localStorage.getItem('ffxo:ctl:pw'), source: localStorage.getItem('ffxo:source') };

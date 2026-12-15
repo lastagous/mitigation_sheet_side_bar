@@ -37,13 +37,19 @@
 
 ## 公開の仕組みに足すこと
 
-`.github/workflows/deploy.yml`（main の手元の変更）の「note からリンクの一覧を作る」の次に、次の手順を足す。
+`.github/workflows/deploy.yml`（main の手元の変更）の「note からリンクの一覧を作る」の次に、次の手順を足した（2026-12-15）。
 読めない軽減表は前回のファイル（リポジトリにある `src/overlay/timelines/`）のまま続ける。
+このブランチを取り込むまではスクリプトがないので、手順は何もせずに通る。
 
 ```yaml
       - name: 公開中の軽減表から配信オーバーレイのタイムラインを作る（読めなければ前回のまま）
-        run: node tools/overlay/public-timelines.mjs || true
+        run: |
+          if [ -f tools/overlay/public-timelines.mjs ]; then node tools/overlay/public-timelines.mjs || true; fi
 ```
+
+## 動作確認
+
+手順は [TESTING.md](TESTING.md)。
 
 ## 手元で試す
 

@@ -135,6 +135,8 @@ async function loadTimeline(c) {
     return;
   }
   $('tlPaste').hidden = true;
+  // 自分の軽減表（軽減の割り当てあり）を読んだら、公開中の一覧は要らない。公開中のものを選んだときは選び直せるように残す
+  $('tlPick').hidden = tl.jobs.length > 0;
   const rows = tl.phases.map((p, i) => `<tr><td>${esc(p.label)}</td><td class="num">${fmtTime(p.end - p.start)}</td><td class="num">${tl.events.filter(e => e.phase === i).length}</td></tr>`).join('');
   const how = tl.jobs.length ? `軽減を入れたジョブ ${tl.jobs.length}` : '軽減の割り当てなし';
   $('tlInfo').innerHTML = `<p class="msg ok"><b>${esc(tl.title)}</b> を読み込みました（全体 ${fmtTime(tl.total)}、${how}）</p>

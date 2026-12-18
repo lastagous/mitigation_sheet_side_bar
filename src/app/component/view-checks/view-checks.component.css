@@ -1,0 +1,11 @@
+.view-checks-button-area {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.view-checks-button {
+  flex-grow: 1;
+  margin-right: 8px;
+}

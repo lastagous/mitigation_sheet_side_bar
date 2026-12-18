@@ -1,0 +1,14 @@
+<div class="other-sheets">
+  <ng-container *ngIf="list">
+    <div *ngFor="let section of list.sections" class="section">
+      <div class="section-title" *ngIf="section.title">{{ section.title }}</div>
+      <ul>
+        <li *ngFor="let item of section.items">
+          <a [href]="item.url" target="_blank" rel="noopener">{{ item.title }}</a>
+        </li>
+      </ul>
+    </div>
+    <a class="note-link" [href]="list.noteUrl" target="_blank" rel="noopener">一覧の記事（note）を開く</a>
+  </ng-container>
+  <a *ngIf="failed" class="note-link" href="https://note.com/lastagous/n/ncfcb027117fd" target="_blank" rel="noopener">一覧の記事（note）を開く</a>
+</div>

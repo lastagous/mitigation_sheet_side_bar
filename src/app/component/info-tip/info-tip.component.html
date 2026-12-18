@@ -1,0 +1,13 @@
+<button
+  type="button"
+  class="info-tip-button"
+  [class.info-tip-active]="pinned"
+  aria-label="説明"
+  [attr.aria-expanded]="hover || pinned"
+  (mouseenter)="hover = true"
+  (mouseleave)="hover = false"
+  (click)="toggle($event)"
+>
+  <i class="pi pi-info-circle"></i>
+</button>
+<div *ngIf="hover || pinned" class="info-tip-text" role="tooltip">{{ text }}</div>

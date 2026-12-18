@@ -1,0 +1,29 @@
+.stream-overlay-button-area {
+  display: flex;
+  align-items: center;
+}
+
+.stream-overlay-button {
+  flex-grow: 1;
+  margin-right: 8px;
+}
+
+.stream-overlay-result {
+  margin-top: 8px;
+  font-size: 13px;
+}
+
+.stream-overlay-error {
+  margin-top: 8px;
+  font-size: 13px;
+  color: #b00020;
+}
+
+.stream-overlay-result select {
+  max-width: 100%;
+  font-size: 13px;
+}
+
+.stream-overlay-open-area {
+  margin-top: 8px;
+}

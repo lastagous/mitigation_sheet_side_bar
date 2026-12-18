@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<!--
+  サイドバーをブラウザで確かめるためのページ（公開しない）。
+  スプレッドシートの代わりに、サイドバーから届いた要求へ「終わった」と返す（ライブラリの side-panel.html と同じ役）。
+  使い方: npx ng serve を起動してから、このファイルをブラウザで開く
+-->
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <title>サイドバーの確認</title>
+    <style>
+      body { margin: 0; display: flex; gap: 16px; font-family: sans-serif; background: #f1f3f4; }
+      iframe { width: 300px; height: 100vh; border: 0; background: #fff; box-shadow: 0 0 4px #0003; }
+      #log { padding: 8px; font-size: 12px; white-space: pre-wrap; flex: 1; overflow: auto; height: 100vh; box-sizing: border-box; }
+    </style>
+  </head>
+  <body>
+    <iframe id="side" src="http://localhost:4200/"></iframe>
+    <div id="log">サイドバーから届いた要求：
+</div>
+    <script>
+      const frame = document.getElementById("side");
+      const log = (s) => (document.getElementById("log").textContent += s + "\n");
+      const initial = {
+        method: "endProgress",
+        option: {
+          hasApiKey: false,
+          existSettingSheet: true, // 生成用シートとして表示（「軽減表の自動生成」の欄も出す）
+          viewJobList: [],
+          error: undefined,
+        },
+      };
+      window.addEventListener("message", (e) => {
+        if (e.source !== frame.contentWindow || !e.data || !e.data.method) return;
+        log(JSON.stringify(e.data));
+        // スプレッドシート側の処理はせず、すぐ「終わった」と返す
+        frame.contentWindow.postMessage(initial, "*");
+      });
+      frame.addEventListener("load", () => frame.contentWindow.postMessage(initial, "*"));
+    </script>
+  </body>
+</html>

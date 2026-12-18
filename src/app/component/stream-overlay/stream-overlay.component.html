@@ -1,0 +1,34 @@
+<div class="stream-overlay-button-area">
+  <button
+    pButton
+    pRipple
+    type="button"
+    label="設定ページを作る"
+    icon="pi pi-video"
+    class="p-button-rounded stream-overlay-button"
+    [disabled]="waiting"
+    (click)="clickExport()"
+  ></button>
+</div>
+<div class="stream-overlay-button-area stream-overlay-open-area">
+  <button
+    pButton
+    pRipple
+    type="button"
+    label="設定ページを開く"
+    icon="pi pi-external-link"
+    class="p-button-rounded stream-overlay-button"
+    [disabled]="!url"
+    (click)="clickOpen()"
+  ></button>
+</div>
+<!-- ボタンの位置が動かないよう、あとから出るものはボタンの下に置く -->
+<div *ngIf="timelines.length > 1" class="stream-overlay-result">
+  <label>
+    戦闘
+    <select [ngModel]="selected" (ngModelChange)="select($event)">
+      <option *ngFor="let t of timelines; let i = index" [ngValue]="i">{{ t.title }}</option>
+    </select>
+  </label>
+</div>
+<div *ngIf="error" class="stream-overlay-error">{{ error }}</div>

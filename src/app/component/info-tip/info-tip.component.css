@@ -1,0 +1,47 @@
+:host {
+  /* PrimeNG の見出しは title が order: 1、折りたたみのアイコンが order: 2 */
+  order: 1;
+  position: relative;
+  margin-left: auto;
+  display: inline-flex;
+}
+
+.info-tip-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #6c757d;
+  cursor: pointer;
+}
+
+.info-tip-button:hover,
+.info-tip-active {
+  color: #495057;
+  background: #e9ecef;
+}
+
+.info-tip-button:focus-visible {
+  outline: 2px solid #2196f3;
+}
+
+.info-tip-text {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 10;
+  width: 220px;
+  padding: 8px 10px;
+  border-radius: 4px;
+  background: #495057;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: normal;
+  line-height: 1.6;
+  white-space: normal;
+}

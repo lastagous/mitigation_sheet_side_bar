@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<!--
+  動作確認用（tools/overlay/TESTING.md）。軽減表のコピーのスクリプトにだけ入れる。
+  ライブラリの side-panel.html と同じで、読み込む先だけ手元のサイドパネル（npx ng serve）にしてある。
+-->
+<html>
+  <head>
+    <base target="_top" />
+    <script>
+      // サイドバー（iframe）に返事を送る。初期値は最初に開いたときと API キーの設定の後だけ（処理の戻り値で届く）。
+      // それ以外は、終わった知らせとエラーだけを送る（毎回初期値を取り直さない）
+      function reply(message) {
+        document.querySelector("iframe").contentWindow.postMessage(message, "*");
+      }
+
+      function done(result) {
+        reply(result && result.method === "endProgress" ? result : { method: "endProgress", option: {} });
+      }
+
+      function failed(error) {
+        reply({ method: "endProgress", option: { error: { message: error && error.message ? error.message : String(error) } } });
+      }
+
+      function loadInitialParam() {
+        google.script.run
+          .withSuccessHandler(done)
+          .withFailureHandler(failed)
+          .onExecute({ method: "getInitialParam", param: {} });
+      }
+
+      window.addEventListener("message", (response) => {
+        google.script.run.withSuccessHandler(done).withFailureHandler(failed).onExecute(response.data);
+      });
+
+      document.addEventListener("DOMContentLoaded", () => {
+        document.querySelector("iframe").onload = loadInitialParam;
+      });
+    </script>
+  </head>
+  <body style="margin: 0 4px 0 0; height: calc(100vh - 11px)">
+    <iframe
+      id="inlineFrame"
+      width="100%"
+      height="100%"
+      src="http://localhost:4200/"
+    >
+    </iframe>
+  </body>
+</html>

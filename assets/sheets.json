@@ -1,7 +1,7 @@
 {
   "title": "FF XIV固定活動用軽減表一覧",
   "noteUrl": "https://note.com/lastagous/n/ncfcb027117fd",
-  "updated": "2026-11-27T02:29:50.143Z",
+  "updated": "2026-12-18T22:35:30.336Z",
   "sections": [
     {
       "title": "絶コンテンツ",
@@ -33,6 +33,36 @@
         {
           "title": "絶バハムート討滅戦(パッチ4.11)",
           "url": "https://docs.google.com/spreadsheets/d/1pOQ3sMSUQx-E-zFJSFv5BbHIq27tASgH14WhM02k4NI/edit?usp=sharing"
+        }
+      ]
+    },
+    {
+      "title": "アナザーダンジョン",
+      "items": [
+        {
+          "title": "異聞商客物語(パッチ7.45)",
+          "url": "https://docs.google.com/spreadsheets/d/1kkHZi_NsS6rPkSjwPTiPfFjofek6u1RK5U64Nq2SKaA/edit?usp=sharing"
+        },
+        {
+          "title": "異聞アロアロ零式(パッチ6.51)",
+          "url": "https://docs.google.com/spreadsheets/d/154G_MYxaWcRQqOUm8D-Col1tO7GAXnfuJ8jA2nuDp20/edit?usp=sharing"
+        },
+        {
+          "title": "異聞六根山零式(パッチ6.45)",
+          "url": "https://docs.google.com/spreadsheets/d/1dZFXsj9VMhDvqwJTHHi3d59uGu7JIHDcEvCYcAA_QaY/edit?usp=sharing"
+        },
+        {
+          "title": "異聞シラディハ零式(パッチ6.25)",
+          "url": "https://docs.google.com/spreadsheets/d/1u30scNyqFom2uphssIrej45EdOzd_sSnqYL5x3SwhkA/edit?usp=sharing"
+        }
+      ]
+    },
+    {
+      "title": "詩想",
+      "items": [
+        {
+          "title": "詩想エミネントグリーフ 供物40(パッチ7.35)",
+          "url": "https://docs.google.com/spreadsheets/d/1PP1NSLTsryySZhgBGW0oQDn0LvYaUwVQZd1xjlredcI/edit?usp=sharing"
         }
       ]
     },

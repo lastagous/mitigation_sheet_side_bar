@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-18T01:51:45.980Z",
+ "updated": "2026-12-18T22:36:18.575Z",
  "sections": [
   {
    "title": "絶コンテンツ",
@@ -35,6 +35,68 @@
     {
      "title": "絶バハムート討滅戦(パッチ4.11)",
      "file": "1pOQ3sMSUQx-E-zFJSFv5BbHIq27tASgH14WhM02k4NI.json"
+    }
+   ]
+  },
+  {
+   "title": "アナザーダンジョン",
+   "items": [
+    {
+     "title": "異聞商客物語(パッチ7.45) AMT1",
+     "file": "1kkHZi_NsS6rPkSjwPTiPfFjofek6u1RK5U64Nq2SKaA-1.json"
+    },
+    {
+     "title": "異聞商客物語(パッチ7.45) AMT2",
+     "file": "1kkHZi_NsS6rPkSjwPTiPfFjofek6u1RK5U64Nq2SKaA-2.json"
+    },
+    {
+     "title": "異聞商客物語(パッチ7.45) AMT3",
+     "file": "1kkHZi_NsS6rPkSjwPTiPfFjofek6u1RK5U64Nq2SKaA-3.json"
+    },
+    {
+     "title": "異聞アロアロ零式(パッチ6.51) AAIS1",
+     "file": "154G_MYxaWcRQqOUm8D-Col1tO7GAXnfuJ8jA2nuDp20-1.json"
+    },
+    {
+     "title": "異聞アロアロ零式(パッチ6.51) AAIS2",
+     "file": "154G_MYxaWcRQqOUm8D-Col1tO7GAXnfuJ8jA2nuDp20-2.json"
+    },
+    {
+     "title": "異聞アロアロ零式(パッチ6.51) AAIS3",
+     "file": "154G_MYxaWcRQqOUm8D-Col1tO7GAXnfuJ8jA2nuDp20-3.json"
+    },
+    {
+     "title": "異聞六根山零式(パッチ6.45) AMRS1",
+     "file": "1dZFXsj9VMhDvqwJTHHi3d59uGu7JIHDcEvCYcAA_QaY-1.json"
+    },
+    {
+     "title": "異聞六根山零式(パッチ6.45) AMRS2",
+     "file": "1dZFXsj9VMhDvqwJTHHi3d59uGu7JIHDcEvCYcAA_QaY-2.json"
+    },
+    {
+     "title": "異聞六根山零式(パッチ6.45) AMRS3",
+     "file": "1dZFXsj9VMhDvqwJTHHi3d59uGu7JIHDcEvCYcAA_QaY-3.json"
+    },
+    {
+     "title": "異聞シラディハ零式(パッチ6.25) ASSS1",
+     "file": "1u30scNyqFom2uphssIrej45EdOzd_sSnqYL5x3SwhkA-1.json"
+    },
+    {
+     "title": "異聞シラディハ零式(パッチ6.25) ASSS2",
+     "file": "1u30scNyqFom2uphssIrej45EdOzd_sSnqYL5x3SwhkA-2.json"
+    },
+    {
+     "title": "異聞シラディハ零式(パッチ6.25) ASSS3",
+     "file": "1u30scNyqFom2uphssIrej45EdOzd_sSnqYL5x3SwhkA-3.json"
+    }
+   ]
+  },
+  {
+   "title": "詩想",
+   "items": [
+    {
+     "title": "詩想エミネントグリーフ 供物40(パッチ7.35) FVQ40",
+     "file": "1PP1NSLTsryySZhgBGW0oQDn0LvYaUwVQZd1xjlredcI.json"
     }
    ]
   },

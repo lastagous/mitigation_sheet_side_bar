@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>オーバーレイの操作</title>
+<link rel="stylesheet" href="css/designs.css">
+<style>
+  body { font: 15px/1.6 "Noto Sans JP", "Yu Gothic UI", system-ui, sans-serif; margin: 20px; color: #1d1f24; background: #f5f5f3; max-width: 760px; }
+  h1 { font-size: 20px; margin: 0 0 12px; }
+  h2 { font-size: 16px; margin: 0 0 6px; }
+  section { margin: 0 0 20px; }
+  label { display: inline-block; margin: 0 12px 6px 0; }
+  input, select { font: inherit; padding: 2px 6px; }
+  button { font: inherit; padding: 6px 14px; margin: 0 6px 6px 0; border: 1px solid #b8bcc6; border-radius: 6px; background: #fff; cursor: pointer; }
+  button:hover { background: #eef0f4; }
+  button:disabled { opacity: .5; cursor: default; }
+  .status { color: #5b606b; display: block; margin: 2px 0 0; }   /* 横に並べると狭い幅で「接続／済み」と割れるので、行を分ける */
+  .note { color: #5b606b; font-size: 13px; margin: 4px 0; }
+  .copyright { color: #5b606b; font-size: 12px; margin-top: 32px; }
+
+  /* ボタンのアイコン（線の絵。文字と同じ色） */
+  .ic { width: 16px; height: 16px; vertical-align: -3px; margin-right: 6px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  /* カンペ（PiP）に出す部分。ゲームの上に重なるので暗い色にする */
+  #mini { width: 440px; min-height: 160px; height: auto; color: #f1f3f7; font-family: "Noto Sans JP", "Yu Gothic UI", sans-serif; }
+  #mini .head { display: flex; justify-content: space-between; font-size: 14px; color: #a9b0be; }
+</style>
+</head>
+<body>
+<h1>オーバーレイの操作</h1>
+
+<section>
+  <label>OBS WebSocket <input id="url" value="ws://127.0.0.1:4455" size="22"></label>
+  <label>パスワード <input id="pw" type="password" size="14"></label>
+  <button id="connect"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"/></svg>接続</button>
+  <span class="status" id="status">未接続</span>
+  <p class="note">設定ページで接続を確かめると、このブラウザに保存された内容で自動的につながります。</p>
+</section>
+
+<section>
+  <h2>手動コントロール</h2>
+  <button data-cmd="start"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>開始</button>
+  <button data-cmd="wipe"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>ワイプ</button>
+  <button data-cmd="next"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4l10 8-10 8z"/><path d="M19 5v14"/></svg>次のフェーズ</button>
+  <p class="note">開始とワイプは画面から自動で判定します。外れたときだけ使ってください。
+    ゲーム中のフェーズの切り替えは OBS のホットキーが便利です（シーンに「次のフェーズ」という名前のソースを置き、
+    OBS の設定 → ホットキーでその表示・非表示にキーを割り当てます）。</p>
+</section>
+
+<section>
+  <h2>カンペ</h2>
+  <label>ジョブ <select id="job"><option value="">（オーバーレイからの情報を待っています）</option></select></label>
+  <button id="pip"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="11" width="7" height="6" rx="1"/></svg>カンペを表示</button>
+  <p class="note" id="pipNote">選んだジョブのスキルだけを、ゲームの上に常に手前に出る小さな窓（カンペ）で表示します。ゲームはボーダーレスウィンドウにしてください。</p>
+  <div id="miniHome"><div id="mini" class="pip"><div class="none">オーバーレイからの情報を待っています</div></div></div>
+</section>
+
+<p class="copyright">© SQUARE ENIX</p>
+
+<script type="module">
+import { ObsClient, EVENTS } from './js/obs.js';
+import { renderPip, fitNames } from './js/designs.js';
+import { patch } from './js/animate.js';
+import { fmtTime } from './js/tracker.js';
+
+const $ = id => document.getElementById(id);
+// カンペを開くと #mini はカンペの文書へ移り、このページの getElementById では見つからなくなるので、最初に持っておく
+const mini = $('mini');
+for (const k of ['url', 'pw']) {
+  $(k).value = localStorage.getItem(`ffxo:ctl:${k}`) ?? $(k).value;
+  $(k).addEventListener('change', () => localStorage.setItem(`ffxo:ctl:${k}`, $(k).value));
+}
+
+let obs = null;
+$('connect').addEventListener('click', () => {
+  obs?.close();
+  obs = new ObsClient({ url: $('url').value, password: $('pw').value, events: EVENTS.General, onStatus: s => { $('status').textContent = s; } });
+  obs.on('CustomEvent', d => { if (d.app === 'ffxo' && d.type === 'state') show(d.view); });
+  obs.connect();
+});
+if (localStorage.getItem('ffxo:ctl:url')) $('connect').click();
+
+document.querySelectorAll('[data-cmd]').forEach(b => b.addEventListener('click', () => {
+  if (!obs?.ready) { $('status').textContent = 'OBS に接続していません'; return; }
+  obs.broadcast({ type: 'cmd', cmd: b.dataset.cmd }).catch(e => { $('status').textContent = e.message; });
+}));
+
+// ジョブの選択肢は、オーバーレイから届いたタイムラインのジョブで作る
+let jobsKey = '';
+$('job').addEventListener('change', () => localStorage.setItem('ffxo:job', $('job').value));
+function setJobs(jobs) {
+  const key = jobs.join(',');
+  if (key === jobsKey) return;
+  jobsKey = key;
+  const want = $('job').value || localStorage.getItem('ffxo:job') || '';
+  $('job').innerHTML = jobs.map(j => `<option></option>`).join('');
+  [...$('job').options].forEach((o, i) => { o.value = o.textContent = jobs[i]; });
+  if (jobs.includes(want)) $('job').value = want;
+}
+
+let lastHtml = '';
+function show(v) {
+  setJobs(v.jobs || []);
+  const head = `<div class="head"><span>${v.mode === 'combat' ? '戦闘中' : '待機中'}　${fmtTime(v.elapsed)}</span><span></span></div>`;
+  const html = head + renderPip(v, $('job').value);
+  if (html === lastHtml) return;
+  lastHtml = html;
+  patch(mini, html);   // 攻撃の出入りと繰り上がりを動かす（オーバーレイと同じ）
+  fitNames(mini);
+}
+
+// ---- カンペ（Document Picture-in-Picture） ----
+const PIP_W = 460, PIP_H = 190;
+if (!('documentPictureInPicture' in window)) {
+  $('pip').disabled = true;
+  $('pipNote').textContent = 'このブラウザはカンペに対応していません。Chrome か Edge で開いてください。';
+}
+$('pip').addEventListener('click', async () => {
+  const win = await documentPictureInPicture.requestWindow({ width: PIP_W, height: PIP_H });
+  // アイコンの相対パスがこのページと同じ場所を指すようにする
+  const base = win.document.createElement('base');
+  base.href = location.href;
+  win.document.head.append(base);
+  // このページの CSS をカンペにも写す
+  for (const s of document.styleSheets) {
+    const style = win.document.createElement('style');
+    style.textContent = [...s.cssRules].map(r => r.cssText).join('\n');
+    win.document.head.append(style);
+  }
+  win.document.body.style.cssText = 'margin:0;background:#0f1116;overflow:hidden';
+  win.document.body.append(mini);
+  // カンペの窓いっぱいに出す。中身は 460×190 を基準に、窓の大きさに合わせて拡大・縮小する
+  const fill = () => {
+    const z = Math.min(win.innerWidth / PIP_W, win.innerHeight / PIP_H);
+    Object.assign(mini.style, { zoom: z, width: win.innerWidth / z + 'px', height: win.innerHeight / z + 'px', minHeight: '0' });
+    fitNames(mini);
+  };
+  fill();
+  win.addEventListener('resize', fill);
+  win.addEventListener('pagehide', () => {
+    Object.assign(mini.style, { zoom: '', width: '', height: '', minHeight: '' });
+    $('miniHome').append(mini);
+    fitNames(mini);
+  });
+});
+</script>
+</body>
+</html>

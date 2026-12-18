@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>FF14 配信オーバーレイ</title>
+<!--
+  OBS のブラウザソース（幅 1920・高さ 1080）に入れるページ。URL は設定ページ（setup.html）で作る。
+    ?pw=パスワード&source=ゲームのソース名&design=A1&skills=icon#tl=タイムライン
+  そのほかの設定（省略可）：
+    ws=ws://127.0.0.1:4455   OBS WebSocket のアドレス
+    fps=3                    1 秒あたりの判定回数
+    next=次のフェーズ         表示を切り替えると「次のフェーズ」になるソースの名前（OBS のホットキー用）
+    prev=前のフェーズ
+    debug=1                  判定のスコアを表示する
+    demo=秒                  開始からその秒数が経った戦闘中として表示する（見た目の確認用。OBS にはつながない）
+-->
+<link rel="stylesheet" href="css/designs.css">
+<style>
+  html, body { margin: 0; background: transparent; overflow: hidden; }
+  #stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+  #msg { position: absolute; left: 20px; top: 20px; padding: 10px 14px; border-radius: 6px; background: rgba(120, 20, 30, .9);
+         color: #fff; font: 600 20px/1.5 "Noto Sans JP", "Yu Gothic UI", sans-serif; }
+  #debug { position: absolute; left: 20px; top: 70px; font: 14px/1.4 Consolas, monospace; color: #9fe; background: rgba(0,0,0,.6); padding: 4px 8px; white-space: pre; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="msg" class="hidden"></div>
+<div id="debug" class="hidden"></div>
+
+<script type="module">
+import { ObsClient, EVENTS } from './js/obs.js';
+import { loadTemplates, SourceWatcher } from './js/capture.js';
+import { Tracker } from './js/tracker.js';
+import { decodeTimeline, timelineCode, prepare } from './js/timeline.js';
+import { render, fitNames, pushLabels } from './js/designs.js';
+import { patch } from './js/animate.js';
+
+const q = new URLSearchParams(location.search);
+const cfg = {
+  ws: q.get('ws') || 'ws://127.0.0.1:4455',
+  pw: q.get('pw') || '',
+  source: q.get('source') || '',
+  design: q.get('design') || 'A1',
+  mode: q.get('skills') === 'named' ? 'named' : 'icon',
+  fps: Math.min(10, Math.max(1, +(q.get('fps') || 3))),
+  hotkeys: { [q.get('next') || '次のフェーズ']: 'next', [q.get('prev') || '前のフェーズ']: 'prev' },
+  debug: q.get('debug') === '1',
+  demo: q.has('demo') ? +q.get('demo') || 0 : null,
+};
+const $ = id => document.getElementById(id);
+const showMsg = text => { $('msg').textContent = text; $('msg').classList.toggle('hidden', !text); };
+const dbg = { status: '', score: '', event: '' };
+const showDebug = () => { if (cfg.debug) $('debug').textContent = Object.values(dbg).filter(Boolean).join('\n'); };
+$('debug').classList.toggle('hidden', !cfg.debug);
+
+// ブラウザソースの大きさが 1920×1080 でなくても、全体を縮めて合わせる
+const fitStage = () => { $('stage').style.transform = `scale(${innerWidth / 1920})`; };
+addEventListener('resize', fitStage); fitStage();
+
+// ---- タイムライン ----
+let tl;
+try {
+  const code = timelineCode();
+  if (!code) throw new Error('タイムラインがありません。設定ページで URL を作り直してください。');
+  tl = prepare(await decodeTimeline(code));
+} catch (e) {
+  showMsg(e.message);
+  throw e;
+}
+const tracker = new Tracker(tl);
+
+let lastHtml = '';
+function draw() {
+  const v = tracker.view(Date.now());
+  const html = render(cfg.design, v, { mode: cfg.mode });
+  if (html !== lastHtml) {               // 変わったときだけ描き直す（名前の縮め直しは重いので）
+    patch($('stage'), lastHtml = html);   // 差分だけ書き換えて、攻撃の出入りと繰り上がりを動かす
+    fitNames($('stage')); pushLabels($('stage'));
+  }
+  return v;
+}
+
+function act(cmd, now = Date.now()) {
+  const r = { start: () => tracker.start(now), wipe: () => tracker.wipe(now),
+              next: () => tracker.shiftPhase(now, +1), prev: () => tracker.shiftPhase(now, -1) }[cmd]?.();
+  draw();
+  return r;
+}
+
+if (cfg.demo !== null) {
+  tracker.start(Date.now() - cfg.demo * 1000);
+  draw();
+  setInterval(draw, 250);
+} else {
+  // ---- OBS ----
+  const obs = new ObsClient({ url: cfg.ws, password: cfg.pw, events: EVENTS.General | EVENTS.SceneItems,
+    onStatus: s => { dbg.status = `OBS: ${s}`; showDebug(); } });
+  obs.on('#failed', why => showMsg(`オーバーレイ：${why}`));
+  obs.on('#ready', () => showMsg(cfg.source ? '' : 'ゲームのソースが選ばれていません。設定ページで URL を作り直してください。'));
+
+  // 操作ページからの指示
+  obs.on('CustomEvent', d => { if (d.app === 'ffxo' && d.type === 'cmd') act(d.cmd); });
+
+  // OBS のホットキー：指定した名前のソースの表示を切り替えると、対応する操作になる
+  const sceneCache = new Map();
+  obs.on('SceneItemEnableStateChanged', async d => {
+    try {
+      let items = sceneCache.get(d.sceneName);
+      if (!items?.some(i => i.sceneItemId === d.sceneItemId)) {
+        items = (await obs.request('GetSceneItemList', { sceneName: d.sceneName })).sceneItems;
+        sceneCache.set(d.sceneName, items);
+      }
+      const name = items.find(i => i.sceneItemId === d.sceneItemId)?.sourceName;
+      if (cfg.hotkeys[name]) act(cfg.hotkeys[name]);
+    } catch (e) { dbg.event = e.message; showDebug(); }
+  });
+
+  const templates = await loadTemplates();
+  obs.connect();
+
+  // 判定のループ
+  let watcher = null;
+  async function loop() {
+    const t0 = performance.now();
+    if (obs.ready && cfg.source) {
+      try {
+        watcher ||= new SourceWatcher(obs, cfg.source, templates);
+        const r = await watcher.grab();
+        dbg.score = `金色 ${(r.goldRatio * 100).toFixed(2)}%  RESTART ${r.restart?.score.toFixed(2) ?? '-'}  START ${r.start?.score.toFixed(2) ?? '-'}  ${r.ms.toFixed(0)}ms`;
+        if (r.hit) {
+          const res = tracker.onDetect(r.hit, Date.now());
+          if (res) { dbg.event = `${new Date().toLocaleTimeString('ja-JP')} ${r.hit} → ${res}`; draw(); }
+        }
+      } catch (e) { dbg.score = `画面を取れません：${e.message}`; }
+      showDebug();
+    }
+    setTimeout(loop, Math.max(0, 1000 / cfg.fps - (performance.now() - t0)));
+  }
+  loop();
+
+  // 表示の更新と、操作ページ（カンペ）への状態の送信
+  let tick = 0;
+  setInterval(() => {
+    const v = draw();
+    if (obs.ready && tick++ % 2 === 0) obs.broadcast({ type: 'state', view: v }).catch(() => {});
+  }, 250);
+}
+draw();
+</script>
+</body>
+</html>

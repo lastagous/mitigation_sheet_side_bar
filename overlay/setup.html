@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>配信オーバーレイの設定</title>
+<link rel="stylesheet" href="css/designs.css">
+<style>
+  body { font: 15px/1.7 "Noto Sans JP", "Yu Gothic UI", system-ui, sans-serif; margin: 24px auto; padding: 0 24px; color: #1d1f24; background: #f5f5f3; max-width: 980px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 17px; margin: 0 0 6px; }
+  section { margin: 0 0 22px; padding: 14px 18px; background: #fff; border: 1px solid #dcdfe5; border-radius: 8px; }
+  section.off { opacity: .45; pointer-events: none; }
+  label { display: inline-block; margin: 0 14px 6px 0; }
+  input, select { font: inherit; padding: 3px 8px; }
+  button { font: inherit; padding: 5px 16px; border: 1px solid #b8bcc6; border-radius: 6px; background: #fff; cursor: pointer; }
+  /* ボタンのアイコン（線の絵。文字と同じ色） */
+  .ic { width: 16px; height: 16px; vertical-align: -3px; margin-right: 6px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  button.primary { background: #1f4fd1; border-color: #1f4fd1; color: #fff; }
+  .msg { margin: 6px 0 0; }
+  .ok { color: #17703a; } .ng { color: #b00020; }
+  .note { color: #5b606b; font-size: 13px; margin: 4px 0 0; }
+  #shot { display: block; max-width: 100%; margin-top: 8px; border-radius: 4px; }
+  #overlayUrl, #paste { width: 100%; box-sizing: border-box; font: 13px Consolas, monospace; }
+  ol { margin: 4px 0 0; padding-left: 1.4em; }
+  table.ph { border-collapse: collapse; font-size: 14px; margin-top: 6px; }
+  table.ph td, table.ph th { padding: 2px 12px 2px 0; text-align: left; font-weight: 400; }
+  table.ph th { color: #5b606b; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  .picker { display: grid; grid-template-columns: 236px 1fr; gap: 16px; align-items: start; }
+  .list { display: flex; flex-direction: column; gap: 2px; }
+  .list .g { font-size: 12px; color: #5b606b; margin: 8px 0 2px; } .list .g:first-child { margin-top: 0; }
+  .list label { display: block; margin: 0; padding: 2px 8px; white-space: nowrap; border-radius: 5px; cursor: pointer; font-size: 14px; }
+  .list label:has(input:checked) { background: #e7edff; }
+  .list input { margin-right: 6px; }
+  .pv { width: 704px; height: 396px; overflow: hidden; border-radius: 6px; background: #000; position: relative; }
+  .pv .stage { width: 1920px; height: 1080px; transform: scale(.3667); transform-origin: 0 0; position: relative;
+               background: radial-gradient(ellipse at 50% 60%, #4a5560 0%, #2b333c 45%, #1b2026 100%); }
+  .pvnote { font-size: 13px; color: #5b606b; margin: 6px 0 0; }
+  .copyright { color: #5b606b; font-size: 12px; }
+</style>
+</head>
+<body>
+<h1>配信オーバーレイの設定</h1>
+<p class="note">上から順に進めてください。OBS の接続情報はこのブラウザに保存され、操作ページ（手動コントロールとカンペ）でも使われます。</p>
+<p class="note" id="howto" hidden>詳しい使い方は <a id="howtoLink" target="_blank" rel="noopener">note の記事</a> にまとめています。</p>
+
+<section id="s0">
+  <h2>1. タイムライン</h2>
+  <div id="tlInfo"></div>
+  <div id="tlPick">
+    <p style="margin:8px 0 2px"><b style="font-size:14px">公開中の軽減表から選ぶ</b></p>
+    <select id="publicList"><option value="">（読み込んでいます）</option></select>
+    <p class="note">公開中の軽減表には軽減の割り当てがないので、攻撃と時間だけを表示します（スキルは出ません）。
+      スキルも出すときは、自分のコピーの軽減表でサイドパネル「配信オーバーレイ」から開いてください。</p>
+  </div>
+  <div id="tlPaste" hidden>
+    <p class="note">サイドパネルで作ったリンクをコピーした場合は、下に貼り付けても読み込めます。</p>
+    <input id="paste" placeholder="https://…/overlay/setup.html#tl=…">
+  </div>
+</section>
+
+<section id="s1" class="off">
+  <h2>2. デザインを選ぶ</h2>
+  <div class="picker">
+    <div>
+      <div class="list" id="designs"></div>
+      <p style="margin:12px 0 0"><b style="font-size:14px">スキルの出し方</b><br>
+        <label><input type="radio" name="skills" value="icon" checked> アイコンだけ</label><br>
+        <label><input type="radio" name="skills" value="named"> アイコン＋スキル名</label></p>
+    </div>
+    <div>
+      <div class="pv"><div class="stage" id="pvStage"></div></div>
+      <p class="pvnote" id="pvNote"></p>
+    </div>
+  </div>
+</section>
+
+<section id="s2" class="off">
+  <h2>3. OBS につなぐ</h2>
+  <p class="note">OBS の「ツール → WebSocket サーバー設定」を開き、「WebSocket サーバーを有効にする」に印を付けます。「接続情報を表示」を押すと、ポート番号とパスワードが確認できます。</p>
+  <label>ポート番号 <input id="port" type="number" value="4455" style="width:6em"></label>
+  <label>パスワード <input id="pw" type="password" size="18"></label>
+  <button id="connect" class="primary">接続を確かめる</button>
+  <p class="msg" id="connMsg"></p>
+</section>
+
+<section id="s3" class="off">
+  <h2>4. ゲームの画面を選ぶ</h2>
+  <label>ソース <select id="source"></select></label>
+  <button id="look">画面を確認</button>
+  <img id="shot" alt="">
+  <p class="note">FF14 が映っているソース（ゲームキャプチャかウィンドウキャプチャ）を選んでください。カウントダウン後の「START」とワイプ後の「RESTART」をこの画面から見つけます。</p>
+</section>
+
+<section id="s4" class="off">
+  <h2>5. OBS に貼る</h2>
+  <p><input id="overlayUrl" readonly></p>
+  <button id="copy" class="primary">URL をコピー</button> <span id="copyMsg" class="msg"></span>
+  <ol class="note">
+    <li>OBS のソースの「＋」から「ブラウザ」を追加します</li>
+    <li>URL の欄にコピーした URL を貼り、幅 1920・高さ 1080 にします（キャンバスと同じ大きさ。小さいキャンバスでは全体が縮みます）</li>
+    <li>ゲームのソースより上に置きます。位置は OBS の変換（Ctrl＋E）や切り取りで合わせてください</li>
+    <li>この URL には OBS のパスワードが入っています。配信画面や SNS に映さないでください</li>
+  </ol>
+  <p class="note">開始・ワイプ・フェーズの手動コントロールと、自分用のカンペは、操作ページを Chrome か Edge で開いて使います。</p>
+  <button id="openControl" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>操作ページを開く</button>
+</section>
+
+<p class="copyright">© SQUARE ENIX</p>
+
+<script type="module">
+import { ObsClient } from './js/obs.js';
+import { decodeTimeline, encodeTimeline, timelineCode, prepare } from './js/timeline.js';
+import { Tracker, fmtTime } from './js/tracker.js';
+import { DESIGNS, GROUPS, render, fitNames, pushLabels } from './js/designs.js';
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+let code = null, tl = null;
+
+// 使い方の note 記事（公開したら URL を入れる。空のあいだはリンクを出さない）
+const NOTE_URL = 'https://note.com/lastagous/n/nb220e8b0b67f';
+if (NOTE_URL) { $('howtoLink').href = NOTE_URL; $('howto').hidden = false; }
+
+// ---- 1. タイムライン ----
+async function loadTimeline(c) {
+  try {
+    tl = prepare(await decodeTimeline(c));
+    code = c;
+  } catch (e) {
+    $('tlInfo').innerHTML = `<p class="msg ng">タイムラインを読めませんでした（${esc(e.message)}）。サイドパネルからもう一度開いてください。</p>`;
+    $('tlPaste').hidden = false;
+    return;
+  }
+  $('tlPaste').hidden = true;
+  // 自分の軽減表（軽減の割り当てあり）を読んだら、公開中の一覧は要らない。公開中のものを選んだときは選び直せるように残す
+  $('tlPick').hidden = tl.jobs.length > 0;
+  const rows = tl.phases.map((p, i) => `<tr><td>${esc(p.label)}</td><td class="num">${fmtTime(p.end - p.start)}</td><td class="num">${tl.events.filter(e => e.phase === i).length}</td></tr>`).join('');
+  const how = tl.jobs.length ? `軽減を入れたジョブ ${tl.jobs.length}` : '軽減の割り当てなし';
+  $('tlInfo').innerHTML = `<p class="msg ok"><b>${esc(tl.title)}</b> を読み込みました（全体 ${fmtTime(tl.total)}、${how}）</p>
+    <table class="ph"><tr><th>フェーズ</th><th>長さ</th><th>表示する攻撃</th></tr>${rows}</table>
+    <p class="note">軽減表を直したときは、URL を作り直してください（URL にタイムラインが入っています）。</p>`;
+  $('s1').classList.remove('off');
+  $('s2').classList.remove('off');
+  preview();
+  update();
+}
+
+// 公開中の軽減表（毎日、note の記事の無料部分の一覧から作る。tools/overlay/public-timelines.mjs）
+async function loadPublicList() {
+  try {
+    const index = await (await fetch('timelines/index.json', { cache: 'no-cache' })).json();
+    $('publicList').innerHTML = '<option value="">（選んでください）</option>' + index.sections.map(sec =>
+      `<optgroup label="${esc(sec.title)}">${sec.items.map(x => `<option value="${esc(x.file)}">${esc(x.title)}</option>`).join('')}</optgroup>`).join('');
+  } catch {
+    $('publicList').innerHTML = '<option value="">（一覧を読めませんでした）</option>';
+  }
+}
+$('publicList').addEventListener('change', async () => {
+  const file = $('publicList').value;
+  if (!file) return;
+  try {
+    const raw = await (await fetch(`timelines/${file}`)).json();
+    const c = await encodeTimeline(raw);
+    history.replaceState(null, '', '#tl=' + c);
+    loadTimeline(c);
+  } catch (e) {
+    $('tlInfo').innerHTML = `<p class="msg ng">読み込めませんでした（${esc(e.message)}）</p>`;
+  }
+});
+loadPublicList();
+
+const c0 = timelineCode();
+if (c0) loadTimeline(c0); else { $('tlInfo').innerHTML = '<p class="note">サイドパネルから開くか、公開中の軽減表から選んでください。</p>'; $('tlPaste').hidden = false; }
+$('paste').addEventListener('change', () => {
+  const c = timelineCode(($('paste').value.split('#')[1] || ''));
+  if (c) { history.replaceState(null, '', '#tl=' + c); loadTimeline(c); }
+});
+
+// ---- 2. デザイン ----
+const saved = JSON.parse(localStorage.getItem('ffxo:look') || '{}');
+let design = DESIGNS.some(d => d.id === saved.design) ? saved.design : 'A1';
+document.querySelector(`input[name=skills][value=${saved.skills === 'named' ? 'named' : 'icon'}]`).checked = true;
+$('designs').innerHTML = Object.entries(GROUPS).map(([g, name]) =>
+  `<div class="g">${esc(name)}</div>` + DESIGNS.filter(d => d.group === g).map(d =>
+    `<label><input type="radio" name="design" value="${d.id}" ${d.id === design ? 'checked' : ''}>${d.id}　${esc(d.title)}</label>`).join('')).join('');
+const skillsMode = () => document.querySelector('input[name=skills]:checked').value;
+document.querySelectorAll('input[name=design], input[name=skills]').forEach(r => r.addEventListener('change', () => {
+  design = document.querySelector('input[name=design]:checked').value;
+  localStorage.setItem('ffxo:look', JSON.stringify({ design, skills: skillsMode() }));
+  preview(); update();
+}));
+
+// 見本の場面：軽減を入れた攻撃が 2 つ続く所の、1 つ目の 4 秒前
+function sampleView() {
+  const ev = tl.events;
+  let i = ev.findIndex((e, k) => k > 0 && e.skills.length && ev[k + 1]?.skills.length);
+  if (i < 0) i = Math.min(1, ev.length - 1);
+  const at = Math.max(0, (ev[i]?.abs ?? 0) - 4);
+  const tr = new Tracker(tl);
+  tr.start(0);
+  // 戦闘開始から at 秒の時点
+  return tr.view(at * 1000);
+}
+function preview() {
+  if (!tl) return;
+  const st = $('pvStage');
+  st.innerHTML = render(design, sampleView(), { mode: skillsMode() });
+  fitNames(st); pushLabels(st);
+  const d = DESIGNS.find(x => x.id === design);
+  $('pvNote').textContent = `${d.id} ${d.title}：${d.note}`;
+}
+
+$('openControl').addEventListener('click', () => window.open('control.html', '_blank'));
+
+// ---- 3. OBS ----
+const obsSaved = { url: localStorage.getItem('ffxo:ctl:url'), pw: localStorage.getItem('ffxo:ctl:pw'), source: localStorage.getItem('ffxo:source') };
+if (obsSaved.url) $('port').value = new URL(obsSaved.url.replace(/^ws/, 'http')).port || 4455;
+if (obsSaved.pw) $('pw').value = obsSaved.pw;
+const wsUrl = () => `ws://127.0.0.1:${+$('port').value || 4455}`;
+let obs = null;
+function msg(text, ok) { $('connMsg').textContent = text; $('connMsg').className = `msg ${ok ? 'ok' : 'ng'}`; }
+
+$('connect').addEventListener('click', () => {
+  obs?.close();
+  msg('接続しています…', true);
+  obs = new ObsClient({ url: wsUrl(), password: $('pw').value, reconnect: false, onStatus: () => {} });
+  obs.on('#failed', why => { msg(why, false); $('s3').classList.add('off'); $('s4').classList.add('off'); });
+  obs.on('#ready', async () => {
+    msg('つながりました', true);
+    localStorage.setItem('ffxo:ctl:url', wsUrl());
+    localStorage.setItem('ffxo:ctl:pw', $('pw').value);
+    const { inputs } = await obs.request('GetInputList');
+    // キャプチャ系のソースを先に並べる
+    const rank = k => /game_capture/.test(k) ? 0 : /window_capture/.test(k) ? 1 : /capture/.test(k) ? 2 : 3;
+    inputs.sort((a, b) => rank(a.inputKind) - rank(b.inputKind));
+    $('source').innerHTML = '';
+    for (const i of inputs) $('source').add(new Option(i.inputName, i.inputName));
+    if (obsSaved.source && inputs.some(i => i.inputName === obsSaved.source)) $('source').value = obsSaved.source;
+    $('s3').classList.remove('off');
+    update();
+  });
+  obs.connect();
+});
+
+$('source').addEventListener('change', update);
+$('look').addEventListener('click', async () => {
+  try {
+    const { imageData } = await obs.request('GetSourceScreenshot', { sourceName: $('source').value, imageFormat: 'jpg', imageWidth: 640, imageHeight: 360 });
+    $('shot').src = imageData;
+  } catch (e) { $('shot').removeAttribute('src'); $('shot').alt = `画面を取れませんでした：${e.message}`; }
+});
+
+// ---- 4. URL ----
+function update() {
+  if (!code || !$('source').value) return;
+  localStorage.setItem('ffxo:source', $('source').value);
+  const u = new URL('overlay.html', location.href);
+  if (wsUrl() !== 'ws://127.0.0.1:4455') u.searchParams.set('ws', wsUrl());
+  u.searchParams.set('pw', $('pw').value);
+  u.searchParams.set('source', $('source').value);
+  u.searchParams.set('design', design);
+  u.searchParams.set('skills', skillsMode());
+  u.hash = 'tl=' + code;
+  $('overlayUrl').value = u.href;
+  $('s4').classList.remove('off');
+}
+
+$('copy').addEventListener('click', async () => {
+  await navigator.clipboard.writeText($('overlayUrl').value);
+  $('copyMsg').textContent = 'コピーしました'; $('copyMsg').className = 'msg ok';
+});
+
+if (obsSaved.url) $('connect').click();
+</script>
+</body>
+</html>

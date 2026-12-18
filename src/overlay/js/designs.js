@@ -49,9 +49,17 @@ export function render(id, v, opts = {}) {
         const si = skillIcon(s.icon);
         const img = si ? `<img class="s" src="${si}" alt="">` : '';
         const label = named || !si ? esc(s.name) : '';
-        return `<span class="chip ${named || !si ? 'named' : ''}" title="${esc(g.job)}：${esc(s.name)}">${img}${label}</span>`;
+        return `<span class="chip ${named || !si ? 'named' : ''}" title="${esc(g.job)}：${esc(s.name)}${s.target ? ` → ${esc(s.target)}` : ''}">${img}${label}${target(s, named || !si)}</span>`;
       }).join('')}</span>`;
     }).join('')}</span>`;
+  };
+
+  // 対象を選ぶスキルの対象：アイコンだけのときはスキルのアイコンの右下に、名前付きのときは名前の後ろに、対象のジョブのアイコン
+  const target = (s, inline) => {
+    if (!s.target) return '';
+    const ti = jobIcon(s.target);
+    if (!ti) return `<span class="tgt">${esc(s.target)}</span>`;
+    return `<img class="${inline ? 'tgi' : 'tg'}" src="${ti}" alt="${esc(s.target)}">`;
   };
 
   // 名前：枠に収まるまで文字を縮める（fitNames）。「A or B」は「A／B」に、同じ秒の 2 つ目以降は「ほか n」
@@ -206,7 +214,7 @@ export function renderPip(v, job) {
   const piece = p => `<span class="ft">${esc2(p.name.replace(/ or /g, '／'))}</span>${p.count > 1 ? `<span class="cnt">×${p.count}</span>` : ''}`;
   const nm = e => e.parts[0] ? `<span class="fit">${piece(e.parts[0])}${e.parts.length > 1 ? `<span class="cnt">ほか ${e.parts.length - 1}</span>` : ''}</span>` : '';
   const chipsNamed = sk => `<span class="chips"><span class="grp">${jobIcon(job) ? `<img class="jb" src="${jobIcon(job)}" alt="">` : ''}${sk.map(s =>
-    `<span class="chip named">${skillIcon(s.icon) ? `<img class="s" src="${skillIcon(s.icon)}" alt="">` : ''}${esc2(s.name)}</span>`).join('')}</span></span>`;
+    `<span class="chip named">${skillIcon(s.icon) ? `<img class="s" src="${skillIcon(s.icon)}" alt="">` : ''}${esc2(s.name)}${s.target ? (jobIcon(s.target) ? `<img class="tgi" src="${jobIcon(s.target)}" alt="${esc2(s.target)}">` : `<span class="tgt">${esc2(s.target)}</span>`) : ''}</span>`).join('')}</span></span>`;
   const row = (n, cls) => {
     if (!n) return '';
     const sk = mine(n);

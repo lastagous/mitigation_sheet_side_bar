@@ -16,6 +16,11 @@
 .grp { display: inline-flex; align-items: center; gap: 4px; font-size: inherit; }
 .jb { width: 1.75em; height: 1.75em; flex: none; display: block; }
 .chip .s { width: 1.75em; height: 1.75em; border-radius: 5px; display: block; flex: none; }
+/* 対象を選ぶスキルの対象のジョブ（アイコンだけのときは右下に重ねる。名前付きのときは名前の後ろ） */
+.chip { position: relative; }
+.chip .tg { position: absolute; left: calc(1.75em - .7em); top: calc(1.75em - .7em); width: 1.1em; height: 1.1em; border-radius: 50%; background: #1b1d22; box-shadow: 0 0 0 1px #1b1d22; }
+.chip .tgi { width: 1.2em; height: 1.2em; flex: none; display: block; margin-left: -2px; }
+.chip .tgt { font-size: .7em; padding: 0 4px; border-radius: 3px; background: rgba(255,255,255,.2); }
 .mode-icon .abox .jb, .mode-icon .c4 .jb { width: 2.3em; height: 2.3em; }
 .mode-icon .abox .chips, .mode-icon .c4 .chips { gap: 12px; }
 

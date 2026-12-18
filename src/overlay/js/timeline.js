@@ -63,7 +63,8 @@ export function prepare(tl) {
     while (rest.every(r => r[k] && r[k] === rest[0][k])) k++;
     same.forEach((x, i) => { x.label = `${x.label} ${rest[i].slice(k) || i + 1}`; });
   }
-  const skills = tl.skills.map(([j, name, icon]) => ({ job: tl.jobs[j], name, icon }));
+  // skills の 4 つ目は、対象を選ぶスキル（鼓舞など）の対象のジョブ名（ライブラリ version 53 から。古い書き出しにはない）
+  const skills = tl.skills.map(([j, name, icon, target]) => ({ job: tl.jobs[j], name, icon, target: target || '' }));
   const events = [];
   phases.forEach((ph, pi) => {
     const rows = tl.rows.filter(r => r[0] === pi).sort((a, b) => a[1] - b[1]);
